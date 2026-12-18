@@ -80,7 +80,7 @@ export function mapAdToCard(ad, language = "en") {
     isFeatured: hasLiveFeaturedPlacement(ad),
     isBusinessAnnual: ad?.adType === "FEATURED",
     isPremium: ad?.adType === "PREMIUM",
-    isVerified: Boolean(ad?.user?.isVerified),
+    isVerified: false,
     description: ad?.description || ""
   };
 }

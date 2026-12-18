@@ -1,6 +1,6 @@
 # कृत्रिम व AI-निर्मित सामग्री धोरण
 
-**आवृत्ती:** 1.0 | **अंमलबजावणी:** 23 July 2026
+**आवृत्ती:** 2.0 | **अंमलबजावणी:** 18 December 2026
 
 ## 1. लागू क्षेत्र
 
@@ -31,3 +31,8 @@ Media feature सक्रिय असल्यास file/metadata scan, human
 Platform significant social media intermediary threshold ओलांडल्यास त्या वेळी लागू अतिरिक्त pre-publication declaration verification व labelling controls लागू केले जातील.
 
 Synthetic impersonation/private/sexual/deceptive AI content तातडीच्या grievance category ने report करावे.
+
+
+## आवृत्ती 2.0 — वैधानिक व कार्यप्रणाली सुधारणा
+
+सार्वजनिक जाहिरात-माध्यम अपलोड सध्या उपलब्ध नाही. मजकूर किंवा बाह्य दुव्यांतही प्रतिबंधित/फसवी कृत्रिम सामग्री देऊ नये. भविष्यात माध्यम सुविधा सुरू करण्यापूर्वी घोषणा, सुरक्षा व वैधानिक लेबल आवश्यक. असंमतीने तयार केलेल्या अंतरंग प्रतिमांची तातडीने तक्रार करावी.

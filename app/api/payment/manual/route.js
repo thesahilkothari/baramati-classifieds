@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { readCheckoutQuote } from "../../../lib/checkoutQuote";
+import { lockKeys, clientError, claimManualReference } from "../../../lib/security";
 import { prisma } from "../../../lib/prisma";
 import { getPlan } from "../../../lib/adPlans";
 import {
@@ -80,7 +82,7 @@ export async function POST(request) {
       );
     }
 
-    if (!["PAID_7_DAYS", "PREMIUM_30_DAYS"].includes(planKey)) {
+    if (!["PAID_7_DAYS", "PREMIUM_30_DAYS", "BUSINESS_ANNUAL_365_DAYS"].includes(planKey)) {
       return NextResponse.json(
         { error: "Please select a valid paid renewal plan." },
         { status: 400 }
@@ -116,6 +118,8 @@ export async function POST(request) {
       includeFeatured
     });
 
+    const quote = readCheckoutQuote(body.quoteToken,{email:verifiedEmail,planKey,includeFeatured:total.includeFeatured,amountInPaise:total.amountInPaise,adId});
+    if (!quote) return NextResponse.json({error:"Quote expired or changed. If already paid, contact support; do not pay again."},{status:409});
     if (total.amountInPaise <= 0) {
       return NextResponse.json(
         { error: "Invalid payment amount." },
@@ -166,10 +170,14 @@ export async function POST(request) {
       );
     }
 
-    const manualReferenceNumber = createManualPaymentReference(ad.id, planKey);
+    const manualReferenceNumber = quote.reference;
     const automationMode = getPaymentAutomationMode();
 
-    const payment = await prisma.payment.create({
+    const payment = await prisma.$transaction(async tx => {
+      await lockKeys(tx, ["checkout:" + quote.reference]);
+      if (await tx.payment.findFirst({where:{manualReferenceNumber:quote.reference}})) throw clientError("Checkout already submitted.",409);
+      await claimManualReference(tx, manualTransactionRef);
+      return tx.payment.create({
       data: {
         userId: ad.userId,
         adId: ad.id,
@@ -209,6 +217,8 @@ export async function POST(request) {
       }
     });
 
+    });
+
     const reconciliation = await tryAutoReconcilePaymentFromStoredBankEvents(
       prisma,
       payment.id
@@ -231,6 +241,7 @@ export async function POST(request) {
       autoMatchReason: reconciliation.reason || null
     });
   } catch (error) {
+    if (error.publicStatus) return NextResponse.json({ error: error.message }, { status: error.publicStatus });
     console.error("Manual UPI payment submission failed:", error);
 
     return NextResponse.json(

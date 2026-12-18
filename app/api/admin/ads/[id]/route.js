@@ -150,6 +150,7 @@ export async function PATCH(request, { params }) {
 
       if (updateData.isFeatured === true || existingAd.isFeatured) {
         updateData.featuredUntil = resolveFeaturedUntil({ ad: existingAd, updateData, now });
+        if (updateData.featuredUntil > updateData.expiresAt) updateData.expiresAt = updateData.featuredUntil;
       }
     }
 

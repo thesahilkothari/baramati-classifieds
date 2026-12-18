@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../lib/prisma";
+import { getVerifiedEmailFromRequest } from "../../lib/userAuth";
+import { lockKeys, clientError, claimManualReference } from "../../lib/security";
+import { readCheckoutQuote } from "../../lib/checkoutQuote";
+import { getPaymentReferenceValidation } from "../../lib/paymentReference";
 import { getPlan, BUSINESS_ANNUAL_PLAN_KEY } from "../../lib/adPlans";
 import {
   ACTIVE_POLICY_VERSION,
@@ -112,6 +116,9 @@ export async function POST(request) {
 
     const name = cleanShortText(body.name, 120);
     const email = cleanShortText(body.email, 180).toLowerCase();
+    if (getVerifiedEmailFromRequest(request) !== email || !email) {
+      return NextResponse.json({ error: "Please verify your email before posting." }, { status: 401 });
+    }
     const mobile = cleanMobile(body.mobile);
     const whatsapp = cleanMobile(body.whatsapp || body.mobile);
     const selectedPlan = cleanShortText(body.selectedPlan || "FREE_7_DAYS", 80);
@@ -203,18 +210,22 @@ export async function POST(request) {
     const recordedIncludeFeatured = total.includeFeatured === true;
     const requiresPayment = total.amountInPaise > 0;
 
+    let quote = null;
     let manualTransactionRef = "";
     let manualPayerName = "";
     let manualPayerMobile = "";
     let manualPaymentNote = "";
 
     if (requiresPayment) {
-      manualTransactionRef = cleanShortText(payment?.transactionReference, 120);
+      quote = readCheckoutQuote(payment?.quoteToken, { email, planKey: selectedPlan, includeFeatured: recordedIncludeFeatured, amountInPaise: total.amountInPaise });
+      if (!quote) return NextResponse.json({ error:"Payment quote expired or mismatched. If already paid, contact support with the reference; do not pay again." }, {status:409});
+      const reference = getPaymentReferenceValidation(payment?.transactionReference);
+      manualTransactionRef = reference.reference;
       manualPayerName = cleanShortText(payment?.payerName, 120);
       manualPayerMobile = cleanMobile(payment?.payerMobile);
       manualPaymentNote = cleanLongText(payment?.note, 500);
 
-      if (!manualTransactionRef || manualTransactionRef.length < 6) {
+      if (!reference.ok) {
         return NextResponse.json(
           { error: "Please enter a valid UPI transaction ID / UTR / bank reference number." },
           { status: 400 }
@@ -261,15 +272,26 @@ export async function POST(request) {
       );
     }
 
+    const property = /real.?estate|property|properties/i.test(category.slug);
+    if (property && advertiserType !== "OWNER") return NextResponse.json({error:"Commercial property and agent/project listings require compliance review before payment. Contact support."},{status:400});
+    const business = advertiserType !== "OWNER" && advertiserType !== "OTHER";
+    const businessDetails = {name: cleanShortText(body.businessName, 120), registration: cleanShortText(body.businessRegistration, 120), origin: cleanShortText(body.countryOfOrigin, 100), importer: cleanShortText(body.importer, 160), address: cleanShortText(body.businessAddress, 240)};
+    if (business && (!businessDetails.name || !businessDetails.address || !businessDetails.registration || !businessDetails.origin)) return NextResponse.json({error:"Provide applicable commercial seller disclosures (including not applicable where lawful)."}, {status:400});
     const ipAddress = getRequestIp(request);
     const userAgent = getRequestUserAgent(request);
 
     const result = await prisma.$transaction(async (tx) => {
-      const user = await tx.user.upsert({
-        where: { mobile },
-        update: { name, email, isVerified: true },
-        create: { name, email, mobile, isVerified: true }
-      });
+      await lockKeys(tx, ["account-mobile:" + mobile, "ad-slug:" + slugify(title)]);
+      if (requiresPayment) {
+        await lockKeys(tx, ["checkout:" + quote.reference]);
+        if (await tx.payment.findFirst({where:{manualReferenceNumber:quote.reference}})) throw clientError("Checkout already submitted.",409);
+        await claimManualReference(tx, manualTransactionRef);
+      }
+      let user = await tx.user.findUnique({ where: { mobile } });
+      if (user && String(user.email || "").toLowerCase() !== email) {
+        throw clientError("This phone number is associated with another account. Contact support for verified recovery.", 409);
+      }
+      if (!user) user = await tx.user.create({ data: { name, email, mobile, isVerified: false } });
 
       const slug = await createUniqueSlug(title, tx);
 
@@ -279,8 +301,8 @@ export async function POST(request) {
           slug,
           description,
           price: price ? price : null,
-          mobile,
-          whatsapp,
+          mobile: declarations.publicCall === true ? mobile : "",
+          whatsapp: declarations.publicWhatsApp === true ? whatsapp : null,
           address,
           status: "PENDING",
           adType: "FREE",
@@ -300,7 +322,7 @@ export async function POST(request) {
       let paymentRecord = null;
 
       if (requiresPayment) {
-        const manualReferenceNumber = createManualPaymentReference(ad.id, selectedPlan);
+        const manualReferenceNumber = quote.reference;
 
         paymentRecord = await tx.payment.create({
           data: {
@@ -341,6 +363,7 @@ export async function POST(request) {
           acceptedModeration: acceptedAllTerms,
           declarations: {
             advertiserType,
+            businessDetails: business ? businessDetails : null,
             acceptsAllTerms: acceptedAllTerms,
             postingTermsUrl: "/legal/posting-terms",
             selectedPlan,
@@ -349,11 +372,14 @@ export async function POST(request) {
             totalAmountInPaise: total.amountInPaise,
             titleMaxLength: limits.titleMaxLength,
             descriptionMaxLength: limits.descriptionMaxLength,
-            isAdult: acceptedAllTerms,
-            hasAuthority: acceptedAllTerms,
+            isAdult: declarations.isAdult === true,
+            hasAuthority: declarations.hasAuthority === true,
             truthfulInfo: acceptedAllTerms,
             notProhibited: acceptedAllTerms,
-            acceptsContactDisplay: acceptedAllTerms,
+            acceptsContactDisplay: declarations.publicCall === true || declarations.publicWhatsApp === true,
+            publicCall: declarations.publicCall === true,
+            publicWhatsApp: declarations.publicWhatsApp === true,
+            durationDays: total.durationDays,
             policyVersion: ACTIVE_POLICY_VERSION,
             policyEffectiveDate: POLICY_EFFECTIVE_DATE,
             submittedAt: new Date().toISOString()
@@ -365,6 +391,11 @@ export async function POST(request) {
 
       await tx.consentRecord.createMany({
         data: [
+          ...["PUBLIC_CALL", "PUBLIC_WHATSAPP"].map((consentType) => ({
+            userId: user.id, adId: ad.id, mobile, consentType,
+            consentValue: consentType === "PUBLIC_CALL" ? declarations.publicCall === true : declarations.publicWhatsApp === true,
+            policyVersion: ACTIVE_POLICY_VERSION, source: "POST_AD_FORM", ipAddress, userAgent
+          })),
           {
             userId: user.id,
             adId: ad.id,
@@ -405,14 +436,15 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       message: requiresPayment
-        ? "Classified and payment reference submitted successfully. It is pending payment verification and admin approval. Confirmation email has been sent."
-        : "Free classified submitted successfully and is pending admin approval. Confirmation email has been sent.",
+        ? "Classified and payment reference submitted successfully. It is pending payment verification and admin approval. Check My Ads for status."
+        : "Free classified submitted successfully and is pending admin approval. Check My Ads for status.",
       adId: result.ad.id,
       slug: result.ad.slug,
       manualReferenceNumber: result.paymentRecord?.manualReferenceNumber || null
     });
   } catch (error) {
-    console.error("Ad submission failed:", error);
+    if (error.publicStatus) return NextResponse.json({ error: error.message }, { status: error.publicStatus });
+    console.error("Ad submission failed:", error.code || error.name);
 
     return NextResponse.json({ error: "Unable to submit ad. Please try again." }, { status: 500 });
   }

@@ -1,6 +1,6 @@
 # बौद्धिक संपदा तक्रार धोरण
 
-**आवृत्ती:** 1.0 | **अंमलबजावणी:** 23 July 2026
+**आवृत्ती:** 2.0 | **अंमलबजावणी:** 18 December 2026
 
 ## 1. हक्कांचा आदर
 
@@ -34,4 +34,9 @@ Affected user identity/contact, decision/ad reference, ownership/licence/permiss
 
 Repeated substantiated breach मध्ये warning, upload restriction, suspension किंवा termination होऊ शकते. False/abusive notice किंवा counter-notice कायदेशीर दायित्व व account restriction ला कारण ठरू शकते.
 
-**IP संपर्क:** Shekhar V. K., Contact Person, connect@myclassifieds.in, Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133, +91 9673931166
+**IP संपर्क:** Shekhar V. K., Contact Person, connect@myclassifieds.in, G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102, +91 9673931166
+
+
+## आवृत्ती 2.0 — वैधानिक व कार्यप्रणाली सुधारणा
+
+कॉपीराइट, ट्रेडमार्क व वैध न्यायालयीन/सरकारी आदेश स्वतंत्रपणे तपासले जातील. Copyright Act कलम 52(1)(c) व Rules नियम 75 फक्त संबंधित वैधानिक परिस्थितीत लागू. पुरावे जतन व कायदेशीर प्रतिनोटीस विचारात घ्यावी; बेकायदेशीर सामग्री आपोआप पुनर्स्थापित होणार नाही.

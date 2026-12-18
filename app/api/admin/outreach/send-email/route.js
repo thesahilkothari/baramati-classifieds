@@ -64,6 +64,8 @@ export async function POST(request) {
       );
     }
 
+    const consent = await prisma.consentRecord.findFirst({ where: { userId: ad.userId, consentType: "MARKETING_EMAIL" }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
+    if (!consent?.consentValue) return NextResponse.json({ error: "Promotional email requires affirmative consent." }, { status: 403 });
     const template = getOutreachTemplate(ad, templateKey);
 
     await sendTransactionalEmail({

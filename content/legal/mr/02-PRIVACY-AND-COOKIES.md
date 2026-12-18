@@ -1,14 +1,14 @@
 # गोपनीयता व कुकीज धोरण
 
-**आवृत्ती:** 1.0 | **अंमलबजावणी दिनांक:** 23 July 2026
+**आवृत्ती:** 2.0 | **अंमलबजावणी दिनांक:** 18 December 2026
 
 `myclassifieds.in` वापरताना SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED (“कंपनी”, “My Classifieds”) वैयक्तिक डेटा कसा हाताळते हे या धोरणात स्पष्ट केले आहे.
 
 ## 1. जबाबदार संस्था
 
 **कंपनी:** SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED  
-**CIN:** U74999PN2014PTC150594  
-**नोंदणीकृत कार्यालय:** Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133  
+**CIN:** U85101PN2014PTC150594  
+**नोंदणीकृत कार्यालय:** G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102  
 **गोपनीयता तक्रार संपर्क:** Shekhar V. K., तक्रार अधिकारी | `connect@myclassifieds.in` | +91 9673931166  
 **सहाय्य:** `connect@myclassifieds.in` | `+91 9673931166`
 
@@ -112,13 +112,18 @@ Fraud, duplicate, prohibited किंवा synthetic content शोधणे �
 
 ## 16. तक्रार व बदल
 
-**गोपनीयता तक्रार संपर्क:** Shekhar V. K., तक्रार अधिकारी, `connect@myclassifieds.in`, Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133, +91 9673931166. लागू तक्रारींना grievance policy च्या timelines लागू होतील.
+**गोपनीयता तक्रार संपर्क:** Shekhar V. K., तक्रार अधिकारी, `connect@myclassifieds.in`, G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102, +91 9673931166. लागू तक्रारींना grievance policy च्या timelines लागू होतील.
 
 नवीन आवृत्ती व effective date प्रसिद्ध केली जाईल. नवीन purpose किंवा हक्कांमध्ये महत्त्वपूर्ण बदल असल्यास नवी संमती घेतली जाईल.
 
 ## 17. संपर्क
 
 **SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED**  
-CIN: U74999PN2014PTC150594  
-नोंदणीकृत कार्यालय: Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133  
+CIN: U85101PN2014PTC150594  
+नोंदणीकृत कार्यालय: G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102  
 `connect@myclassifieds.in` | `+91 9673931166`
+
+
+## आवृत्ती 2.0 — वैधानिक व कार्यप्रणाली सुधारणा
+
+ईमेल OTP द्वारे ईमेलचा प्रवेश पडताळला जातो; मोबाइल मालकी नाही. फोन व WhatsApp सार्वजनिक करण्याची निवड स्वतंत्र नोंदविली जाते. डेटाबेस OVHcloud व अनुप्रयोग Vercel वर आहे; लागू संरक्षणांसह विविध ठिकाणी प्रक्रिया होऊ शकते. सर्व प्रक्रिया भारतातच होते असा दावा नाही. स्वतंत्र [गोपनीयता निवडी](/privacy/preferences) वापरून संमती मागे घेणे, संपर्क काढणे, दुरुस्ती किंवा विलोपनासाठी [तक्रार](/report) किंवा connect@myclassifieds.in. स्वतंत्र वैध संमती व माघार सुविधा नसताना ऐच्छिक analytics किंवा जाहिरात pixels सुरू केले जाणार नाहीत. DPDP चे मुख्य कर्तव्ये टप्प्यानुसार मे २०२७ पासून लागू होणार आहेत.

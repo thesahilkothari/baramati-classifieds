@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useEffect, useState, useCallback } from "react";
+import EmailOtpGate from "./EmailOtpGate";
 import {
   buildUpiPaymentUrl,
   calculatePostingTotal,
@@ -36,6 +37,8 @@ export default function RenewAdForm({
   const [adId, setAdId] = useState(initialAdId);
   const [mobile, setMobile] = useState(cleanMobile(initialMobile));
   const [email, setEmail] = useState(cleanEmail(initialEmail));
+  const [verifiedEmail,setVerifiedEmail] = useState("");
+  const onVerified = useCallback(value => {setVerifiedEmail(value || ""); setEmail(value || "");},[]);
   const [selectedPlan, setSelectedPlan] = useState("PAID_7_DAYS");
   const [includeFeatured, setIncludeFeatured] = useState(false);
   const [payerName, setPayerName] = useState("");
@@ -57,16 +60,19 @@ export default function RenewAdForm({
     [selectedPlan, includeFeatured]
   );
 
-  const upiUrl = useMemo(
-    () =>
-      buildUpiPaymentUrl({
-        amount: total.amount,
-        adId,
-        planKey: selectedPlan,
-        referenceNumber: `RENEW-${adId || ""}`
-      }),
-    [adId, selectedPlan, total.amount]
-  );
+  const [quote,setQuote] = useState(null);
+  const [quoteBusy,setQuoteBusy] = useState(false);
+  useEffect(()=>setQuote(null),[adId,mobile,email,selectedPlan,includeFeatured]);
+  async function generateQuote() {
+    setError(""); setQuoteBusy(true);
+    try {
+      const response = await fetch("/api/payment/quote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adId,ownerMobile:mobile,planKey:selectedPlan,includeFeatured})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      setQuote(data);
+    } catch(e) {setError(e.message || "Unable to generate payment quote.");}
+    finally {setQuoteBusy(false);}
+  }
 
   async function submitRenewal(event) {
     event.preventDefault();
@@ -74,6 +80,7 @@ export default function RenewAdForm({
     setError("");
     setMessage("");
     setManualReferenceNumber("");
+    if (!quote) {setError("Generate the verified checkout quote before payment.");return;}
     setIsSubmitting(true);
 
     try {
@@ -82,6 +89,8 @@ export default function RenewAdForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           source: "RENEWAL_FORM",
+          quoteToken: quote.token,
+          checkoutReference: quote.reference,
           adId,
           ownerMobile: mobile,
           ownerEmail: email,
@@ -117,12 +126,13 @@ export default function RenewAdForm({
     }
   }
 
+  if (!verifiedEmail) return <EmailOtpGate initialEmail={email} initialLanguage={language} onVerified={onVerified}/>;
   return (
     <form onSubmit={submitRenewal} className="rounded-3xl border bg-white p-6 shadow-sm">
       <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm font-bold text-blue-900">
         {language === "mr"
           ? "Privacy साठी posting mobile number आणि posting email address दोन्ही verify केले जातील."
-          : "For privacy, the posting mobile number and posting email address will both be verified."}
+          : "Email access is verified by OTP. The mobile number is matched to the account, not independently verified."}
       </div>
 
       <div className="mt-5 grid gap-5 md:grid-cols-3">
@@ -140,7 +150,7 @@ export default function RenewAdForm({
           <label className="text-sm font-bold text-slate-700">
             {language === "mr" ? "पोस्टिंग ईमेल पत्ता" : "Posting Email Address"}
           </label>
-          <input type="email" value={email} onChange={(e) => setEmail(cleanEmail(e.target.value))} className="mt-2 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700" required />
+          <input type="email" value={email} readOnly className="mt-2 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700" required />
         </div>
       </div>
 
@@ -187,13 +197,14 @@ export default function RenewAdForm({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[300px_1fr]">
         <div className="rounded-3xl border-2 border-slate-900 bg-slate-50 p-4 text-center">
-          <img src={MANUAL_UPI_CONFIG.qrImagePath} alt="My Classifieds UPI QR code" className="mx-auto w-full max-w-[250px] rounded-2xl border bg-white p-2" />
+          {!quote && <button type="button" disabled={quoteBusy} onClick={generateQuote} className="rounded bg-blue-800 p-3 text-white">{quoteBusy ? "Preparing..." : "Generate verified payment quote"}</button>}
+          {quote && <><p className="text-xs break-all">Reference: {quote.reference} (24 hours)</p><img src={quote.qr} alt="My Classifieds UPI QR code" className="mx-auto w-full max-w-[250px] rounded-2xl border bg-white p-2" />
           <p className="mt-3 text-sm font-bold">
             {t(language, "upiId")}: <span className="font-black">{MANUAL_UPI_CONFIG.vpa}</span>
           </p>
-          <a href={upiUrl} className="mt-4 flex justify-center rounded-xl bg-green-600 px-5 py-3 text-sm font-black uppercase text-white hover:bg-green-700">
+          <a href={quote.upiUrl} className="mt-4 flex justify-center rounded-xl bg-green-600 px-5 py-3 text-sm font-black uppercase text-white hover:bg-green-700">
             {t(language, "openUpiApp")}
-          </a>
+          </a></>}
         </div>
 
         <div>

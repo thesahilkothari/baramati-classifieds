@@ -1,6 +1,6 @@
 # Intellectual Property Complaint Policy
 
-**Version:** 1.0 | **Effective:** 23 July 2026
+**Version:** 2.0 | **Effective:** 18 December 2026
 
 ## 1. Respect for rights
 
@@ -51,5 +51,10 @@ False or abusive notices/counter-notices may cause account restriction and legal
 
 **IP contact:** Shekhar V. K., Contact Person  
 **Email:** connect@myclassifieds.in  
-**Address:** Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133  
+**Address:** G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102  
 **Telephone:** +91 9673931166
+
+
+## Version 2.0 — operational and statutory updates
+
+Assess copyright and trademark complaints and valid court/authority directions separately. Copyright Act section 52(1)(c) and Copyright Rules rule 75 apply only where their factual and statutory conditions are met. Preserve relevant evidence and consider counter-notice where lawful; no automatic restoration of unlawful material.

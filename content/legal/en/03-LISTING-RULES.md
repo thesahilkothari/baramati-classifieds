@@ -1,6 +1,6 @@
 # Listing Rules and Prohibited/Restricted Listings Policy
 
-**Version:** 1.0 | **Effective:** 23 July 2026
+**Version:** 2.0 | **Effective:** 18 December 2026
 
 These rules apply to every advertisement, title, description, image, link, price, location, message and profile submitted to My Classifieds.
 
@@ -152,3 +152,8 @@ Repeated or serious violations may lead to permanent restriction. Payment is gov
 ## 15. Reporting
 
 Use “Report Ad” on the listing or `/legal/grievance`. Identify the exact URL/ad ID, reason and evidence. Urgent private imagery, impersonation, child-safety and credible threat reports must be clearly marked.
+
+
+## Version 2.0 — operational and statutory updates
+
+Business sellers must provide applicable registration, legal business name, address, product origin, importer and consumer information in the listing; do not publish sensitive personal identity documents. Promoter or agent project advertisements requiring RERA registration, QR code or statutory disclosures must not be submitted until the necessary compliant media and verification process is available. No false discount or fictitious prior price; for a reduction, the applicable prior price is the lowest in the preceding 30 days from 1 January 2027.

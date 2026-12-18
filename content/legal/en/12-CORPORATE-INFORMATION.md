@@ -47,3 +47,8 @@ Users must independently verify identity, ownership, title, employment offers, p
 ## Legal notices
 
 Formal legal notices should be sent to the registered office and may also be copied to `connect@myclassifieds.in`. Email communication does not waive any mode of service required by applicable law.
+
+
+## Version 2.0 — operational and statutory updates
+
+Operator is the Company identified above. Contact [grievance and takedown](/legal/grievance) for the published grievance channels and [National Consumer Helpline](https://consumerhelpline.gov.in/) for independent consumer assistance. No claim of NCH convergence partnership or statutory certification is made until confirmed. Corporate tax invoices and officer particulars remain subject to verification against official records.

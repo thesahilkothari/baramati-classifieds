@@ -1,6 +1,6 @@
 # Sponsored Listings and Ranking Disclosure
 
-**Version:** 1.0 | **Effective:** 23 July 2026
+**Version:** 2.0 | **Effective:** 18 December 2026
 
 ## 1. Labels
 
@@ -41,3 +41,8 @@ The interface must not:
 ## 6. Changes
 
 Ranking evolves to improve relevance, safety and performance. A material change to the effect of paid promotion will be reflected prospectively in this disclosure and checkout.
+
+
+## Version 2.0 — operational and statutory updates
+
+First apply visibility eligibility (active, unexpired and permitted listings), then search/category/locality compatibility where applicable. Among eligible candidates the homepage and search commercial order is: active Featured add-on, Business Annual, Premium, Paid, Free; within a tier, recency is used. Search may use a bounded recent candidate set and geographic filters. Commercial priority does not override the query filters. Paid listings carry an explicit Sponsored label; this is not verification or endorsement.

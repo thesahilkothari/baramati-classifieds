@@ -1,6 +1,6 @@
 # Additional Terms for Business Advertisers
 
-**Version:** 1.0 | **Effective:** 23 July 2026
+**Version:** 2.0 | **Effective:** 18 December 2026
 
 These terms supplement the general Terms for every Business Advertiser. If you advertise in trade/business, these apply even if you incorrectly selected “Private”.
 
@@ -39,3 +39,8 @@ The Company may request documents, correct classification, restrict ads, refuse 
 ## 9. Business dispute process
 
 First use the Grievance Policy. The parties may voluntarily mediate a business-to-business dispute. Any separate arbitration must be contained in a specifically accepted written commercial agreement; these public terms do not remove statutory consumer or regulator jurisdiction.
+
+
+## Version 2.0 — operational and statutory updates
+
+Commercial advertisers must disclose applicable business identity and government registration, offer, price and consumer information including importer and origin where applicable. No unrelated mandatory bundled charges, fabricated discounts or promotion of associated sellers using consumer data without required affirmative consent. From 1 January 2027 comply with applicable E-Commerce Amendment Rules 2026, including prior-price and marketplace seller information disclosures. Advertising does not transfer responsibility for off-platform sales to us.

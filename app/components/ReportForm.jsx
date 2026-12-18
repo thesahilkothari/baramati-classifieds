@@ -25,6 +25,7 @@ export default function ReportForm({ initialAdId = "", initialAdSlug = "" }) {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [receipt,setReceipt] = useState(null);
   const [referenceNumber, setReferenceNumber] = useState("");
 
   function updateField(event) {
@@ -52,6 +53,7 @@ export default function ReportForm({ initialAdId = "", initialAdSlug = "" }) {
         return;
       }
       setReferenceNumber(data.referenceNumber);
+      setReceipt(data.receipt);
       setForm({
         ...initialForm,
         adId: initialAdId,
@@ -70,10 +72,16 @@ export default function ReportForm({ initialAdId = "", initialAdSlug = "" }) {
     return (
       <div className="rounded-3xl border-2 border-[#0F766E] bg-green-50 p-6 text-green-950">
         <p className="text-sm font-black uppercase tracking-wide">Report Submitted</p>
-        <h2 className="mt-2 text-3xl font-black">Reference Saved</h2>
+        <h2 className="mt-2 text-3xl font-black">Report received</h2>
         <p className="mt-4 leading-7">Your report has been submitted to My Classifieds. Please save this reference number for follow-up:</p>
         <p className="mt-5 rounded-2xl border-2 border-[#0F766E] bg-white p-4 text-center text-2xl font-black tracking-wide">{referenceNumber}</p>
         <p className="mt-4 text-sm leading-6">For urgent matters, email <a href="mailto:connect@myclassifieds.in" className="font-bold underline">connect@myclassifieds.in</a> with this reference number.</p>
+        <p className="mt-3">Keep this reference private. <Link href="/report/track" className="underline">Track status</Link></p>
+        {receipt && <button type="button" className="mt-3 rounded border p-3" onClick={() => {
+          const content = Object.entries(receipt).map(([k,v]) => k + ": " + (v || "")).join("\n");
+          const url = URL.createObjectURL(new Blob([content], {type:"text/plain"}));
+          const a = document.createElement("a"); a.href=url; a.download=referenceNumber+".txt"; a.click(); URL.revokeObjectURL(url);
+        }}>Download recorded complaint</button>}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/ads" className="rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-black uppercase text-white">Back to Ads</Link>
           <button type="button" onClick={() => setReferenceNumber("")} className="rounded-xl border border-[#0F766E] px-5 py-3 text-sm font-black uppercase text-green-900">Submit Another Report</button>

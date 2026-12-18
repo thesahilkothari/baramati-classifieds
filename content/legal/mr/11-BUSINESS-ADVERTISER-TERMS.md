@@ -1,6 +1,6 @@
 # व्यावसायिक जाहिरातदारांच्या अतिरिक्त अटी
 
-**आवृत्ती:** 1.0 | **अंमलबजावणी:** 23 July 2026
+**आवृत्ती:** 2.0 | **अंमलबजावणी:** 18 December 2026
 
 व्यवसाय/trade मध्ये जाहिरात करणाऱ्याला, चुकीने “Private” निवडले तरी, या अटी लागू आहेत.
 
@@ -19,3 +19,8 @@ Paid listing ला Refund Policy लागू. Charges advertising services स
 कायद्याने अनुमत मर्यादेत, स्वतःच्या content, goods/services, transaction, licence, tax, privacy किंवा breach मधून येणाऱ्या third-party claims/penalties/reasonable cost बद्दल, कंपनीमुळे झालेला भाग वगळून, Business Advertiser indemnify करेल.
 
 प्रथम Grievance Policy वापरावी. B2B dispute स्वेच्छेने mediation कडे नेता येईल. स्वतंत्रपणे स्वीकारलेल्या written commercial agreement शिवाय arbitration लागू नाही; consumer/regulator jurisdiction कमी होत नाही.
+
+
+## आवृत्ती 2.0 — वैधानिक व कार्यप्रणाली सुधारणा
+
+व्यावसायिक जाहिरातदारांनी लागू व्यवसाय ओळख/सरकारी नोंदणी, किंमत, ऑफर, ग्राहक अटी व लागू आयातदार/उत्पत्ती देश द्यावा. असंबंधित सक्तीचे शुल्क, खोटी सूट किंवा आवश्यक स्वतंत्र संमतीशिवाय संबंधित विक्रेत्यांसाठी ग्राहक डेटा वापरू नये. १ जानेवारी २०२७ पासून लागू E-Commerce Amendment Rules 2026 चे पालन करावे.

@@ -256,6 +256,7 @@ export function calculatePlanTotal({ planKey, includeFeatured }) {
     amountInPaise:
       plan.amountInPaise +
       (shouldAddFeatured ? FEATURED_FEATURES.amountInPaise : 0),
+    durationDays: shouldAddFeatured ? Math.max(plan.durationDays, FEATURED_FEATURES.durationDays) : plan.durationDays,
     planAmount: plan.price,
     featuredAmount: shouldAddFeatured ? FEATURED_FEATURES.price : 0,
     selectedPlan: plan,

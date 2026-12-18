@@ -1,6 +1,6 @@
 # Transaction Safety and Platform Disclaimer
 
-**Version:** 1.0 | **Effective:** 23 July 2026
+**Version:** 2.0 | **Effective:** 18 December 2026
 
 ## 1. My Classifieds is an advertising platform
 
@@ -69,3 +69,8 @@ Use “Report Ad/User” promptly. Preserve the URL, ad ID, number, message, pay
 ## 8. No guarantee
 
 Moderation reduces but does not eliminate fraud. A Paid, Premium, Featured, Sponsored, OTP-verified or later-introduced badge is not a guarantee or endorsement. Users remain responsible for their decisions, subject to the Company’s non-waivable legal duties.
+
+
+## Version 2.0 — operational and statutory updates
+
+Email verification indicates access to an email inbox only. It does not verify mobile ownership, legal title, identity, solvency, licence or authenticity. A Sponsored label identifies purchased visibility. Nothing excludes non-excludable statutory remedies, duties or liability.

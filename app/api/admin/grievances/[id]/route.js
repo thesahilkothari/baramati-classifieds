@@ -53,7 +53,7 @@ export async function PATCH(request, { params }) {
       if (nextStatus === "UNDER_REVIEW" && !existingTicket.reviewedAt) updateData.reviewedAt = now;
       if (["ACTION_TAKEN", "REJECTED", "RESOLVED"].includes(nextStatus) && !existingTicket.resolvedAt) updateData.resolvedAt = now;
       if (nextStatus === "CLOSED" && !existingTicket.closedAt) updateData.closedAt = now;
-      if (!existingTicket.acknowledgedAt) updateData.acknowledgedAt = now;
+      // A status change alone is not proof of acknowledgement.
     }
     if (nextPriority) updateData.priority = nextPriority;
     if (assignedTo) updateData.assignedTo = assignedTo;

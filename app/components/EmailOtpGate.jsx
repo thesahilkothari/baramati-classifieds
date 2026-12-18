@@ -6,7 +6,7 @@ const TEXT = {
   en: {
     title: "Email OTP Verification",
     intro:
-      "Enter the email address used while posting your ad. We will send a 6 digit OTP to that email.",
+      "Enter your email address. We will send a 6 digit OTP to verify access to this email.",
     email: "Posting Email Address",
     sendOtp: "Send OTP",
     sending: "Sending...",
@@ -23,7 +23,7 @@ const TEXT = {
   mr: {
     title: "Email OTP Verification",
     intro:
-      "जाहिरात पोस्ट करताना वापरलेला email address भरा. त्या email वर 6 digit OTP पाठवला जाईल.",
+      "आपला ईमेल पत्ता भरा. पडताळणीसाठी त्या ईमेलवर ६ अंकी OTP पाठवला जाईल.",
     email: "पोस्टिंग ईमेल पत्ता",
     sendOtp: "OTP पाठवा",
     sending: "पाठवत आहे...",

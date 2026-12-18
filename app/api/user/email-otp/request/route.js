@@ -1,136 +1,38 @@
-import crypto from "crypto";
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
-import {
-  sendEmailOtp,
-  getOtpExpiryMinutes,
-  getEmailProviderStatus
-} from "../../../../lib/emailService";
+import { sendEmailOtp, getOtpExpiryMinutes } from "../../../../lib/emailService";
 import { cleanEmail, isValidEmail } from "../../../../lib/userVerification";
+import { lockKeys, requestIp, securityDigest, throttle } from "../../../../lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function createOtpCode() {
-  return crypto.randomInt(100000, 1000000).toString();
-}
-
-function getOtpKey(email) {
-  return `email:${cleanEmail(email)}`;
-}
-
-function getSafeErrorDetails(error) {
-  const message = error instanceof Error ? error.message : String(error || "");
-
-  return message
-    .replace(/re_[A-Za-z0-9_\-]+/g, "re_***")
-    .replace(/Bearer\s+[^\s]+/gi, "Bearer ***")
-    .slice(0, 700);
-}
-
 export async function POST(request) {
   try {
-    const body = await request.json();
-    const email = cleanEmail(body.email);
-
-    if (!email || !isValidEmail(email)) {
-      return NextResponse.json(
-        { error: "Please enter a valid email address." },
-        { status: 400 }
-      );
-    }
-
-    const userWithAds = await prisma.user.findFirst({
-      where: {
-        email,
-        ads: {
-          some: {}
-        }
-      },
-      select: {
-        id: true
-      }
+    const email = cleanEmail((await request.json()).email);
+    if (!isValidEmail(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
+    const key = "email-v2:" + securityDigest(email).slice(0, 48);
+    const code = crypto.randomInt(100000, 1000000).toString();
+    const minutes = Math.min(10, Math.max(1, getOtpExpiryMinutes() || 10));
+    const row = await prisma.$transaction(async tx => {
+      if (!await throttle(tx, "otp-send-ip", requestIp(request), 15, 600) ||
+          !await throttle(tx, "otp-send-email", email, 5, 3600)) return null;
+      await lockKeys(tx, [key]);
+      const last = await tx.otp.findFirst({ where: { mobile: key, createdAt: { gt: new Date(Date.now() - 60000) } } });
+      if (last) return null;
+      await tx.otp.deleteMany({ where: { mobile: key } });
+      return tx.otp.create({ data: { mobile: key, code: securityDigest(key + ":" + code), expiresAt: new Date(Date.now() + minutes * 60000) } });
     });
-
-    if (!userWithAds) {
-      return NextResponse.json(
-        {
-          error:
-            "No ad account found for this email address. Please use the email entered while posting your ad."
-        },
-        { status: 404 }
-      );
-    }
-
-    const otpKey = getOtpKey(email);
-    const oneMinuteAgo = new Date(Date.now() - 60 * 1000);
-
-    const recentOtp = await prisma.otp.findFirst({
-      where: {
-        mobile: otpKey,
-        createdAt: {
-          gte: oneMinuteAgo
-        }
-      },
-      orderBy: {
-        createdAt: "desc"
-      }
-    });
-
-    if (recentOtp) {
-      return NextResponse.json(
-        {
-          error:
-            "OTP was sent recently. Please wait for one minute before requesting another OTP."
-        },
-        { status: 429 }
-      );
-    }
-
-    const code = createOtpCode();
-    const expiresAt = new Date(Date.now() + getOtpExpiryMinutes() * 60 * 1000);
-
+    if (!row) return NextResponse.json({ error: "Too many requests; wait before requesting another code." }, { status: 429 });
     try {
-      await sendEmailOtp({
-        to: email,
-        code
-      });
-    } catch (emailError) {
-      console.error("Email OTP provider failed:", emailError);
-
-      return NextResponse.json(
-        {
-          error: "Unable to send OTP email.",
-          details: getSafeErrorDetails(emailError),
-          providerStatus: getEmailProviderStatus()
-        },
-        { status: 502 }
-      );
+      await sendEmailOtp({ to: email, code });
+    } catch {
+      await prisma.otp.deleteMany({ where: { id: row.id } });
+      return NextResponse.json({ error: "Email delivery unavailable. Please try again later." }, { status: 503 });
     }
-
-    await prisma.otp.create({
-      data: {
-        mobile: otpKey,
-        code,
-        expiresAt,
-        verified: false
-      }
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: "OTP has been sent to your email address.",
-      expiresInMinutes: getOtpExpiryMinutes()
-    });
-  } catch (error) {
-    console.error("Email OTP request failed:", error);
-
-    return NextResponse.json(
-      {
-        error: "Unable to process OTP request.",
-        details: getSafeErrorDetails(error)
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: true, message: "Verification code sent.", expiresInMinutes: minutes });
+  } catch {
+    return NextResponse.json({ error: "Unable to request verification." }, { status: 500 });
   }
 }

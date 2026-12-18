@@ -91,7 +91,7 @@ export default function PostingTermsPage() {
               benefits only. They do not verify, certify, endorse or guarantee
               any user, advertiser, item, property, job, service or transaction.
               Payments are presently processed through manual UPI verification.
-              Refunds, if any, will be governed by the published refund policy.
+              Refunds and statutory remedies are governed by the published refund policy. Free: 5 days; Paid: ₹299 / 7 days; Premium: ₹999 / 30 days; Business Annual: ₹10,999 / 365 days; Paid + Featured: ₹598 / at least 10 days.
             </p>
           </div>
 
@@ -100,7 +100,7 @@ export default function PostingTermsPage() {
               6. Contact Display and User Responses
             </h2>
             <p className="mt-2">
-              You consent to the use and display of submitted contact details
+              Your separate, affirmative contact choices determine public display of submitted contact details
               for ad responses, buyer/user enquiries, platform support,
               moderation, verification, dispute handling and legal compliance in
               relation to your classified.

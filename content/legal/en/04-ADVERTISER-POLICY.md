@@ -1,6 +1,6 @@
 # Advertiser, Seller and Service-Provider Policy
 
-**Version:** 1.0 | **Effective:** 23 July 2026
+**Version:** 2.0 | **Effective:** 18 December 2026
 
 ## 1. Advertiser classification
 
@@ -69,3 +69,8 @@ The Company may require enhanced verification, business classification, correcti
 ## 10. Additional business terms
 
 Business advertisers also accept the Additional Terms for Business Advertisers. Consumer rights and statutory duties cannot be contracted away.
+
+
+## Version 2.0 — operational and statutory updates
+
+Distinguish private owner from commercial seller, agent, service provider and recruiter. Disclose the business identity, applicable GSTIN/MSME or other relevant registration, contact channels, product origin/importer and offer terms when required by law. Do not include private Aadhaar/PAN images. Verify licences and project registrations before publication; email access does not certify identity or authority.
