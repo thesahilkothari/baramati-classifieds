@@ -20,9 +20,9 @@ export const SUPPORT_FAQS = [
     },
     answer: {
       en:
-        "Free ad is Rs. 0 for 7 days. Paid ad is Rs. 199 for 7 days. Premium ad is Rs. 499 for 30 days. Featured add-on is Rs. 299 for 10 days and is available only with Paid or Premium ads. Prices are GST inclusive.",
+        "Free ad is Rs. 0 for 5 days. Paid ad is Rs. 299 for 7 days. Premium ad is Rs. 999 for 30 days. Business Annual ad is Rs. 10,999 for 365 days. Featured add-on is Rs. 299 for 10 days and is available only with Paid or Premium ads. Prices are GST inclusive.",
       mr:
-        "Free जाहिरात ७ दिवसांसाठी Rs. 0 आहे. Paid जाहिरात ७ दिवसांसाठी Rs. 199 आहे. Premium जाहिरात ३० दिवसांसाठी Rs. 499 आहे. Featured add-on १० दिवसांसाठी Rs. 299 आहे आणि तो फक्त Paid किंवा Premium जाहिरातींसाठी उपलब्ध आहे. सर्व दर GST inclusive आहेत."
+        "Free जाहिरात ५ दिवसांसाठी Rs. 0 आहे. Paid जाहिरात ७ दिवसांसाठी Rs. 299 आहे. Premium जाहिरात ३० दिवसांसाठी Rs. 999 आहे. Business Annual जाहिरात ३६५ दिवसांसाठी Rs. 10,999 आहे. Featured add-on १० दिवसांसाठी Rs. 299 आहे आणि तो फक्त Paid किंवा Premium जाहिरातींसाठी उपलब्ध आहे. सर्व दर GST inclusive आहेत."
     }
   },
   {
