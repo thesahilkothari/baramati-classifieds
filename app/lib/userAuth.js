@@ -17,7 +17,7 @@ function getJwtSecret() {
 export function signVerifiedEmailToken(email) {
   return jwt.sign(
     {
-      type: "USER_EMAIL_OTP",
+      type: "USER_EMAIL_OTP_V2",
       email: cleanEmail(email)
     },
     getJwtSecret(),
@@ -31,7 +31,7 @@ export function verifyVerifiedEmailToken(token) {
   try {
     const payload = jwt.verify(token, getJwtSecret());
 
-    if (payload?.type !== "USER_EMAIL_OTP") {
+    if (payload?.type !== "USER_EMAIL_OTP_V2") {
       return null;
     }
 

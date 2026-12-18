@@ -1,6 +1,6 @@
 # जाहिरातदार, विक्रेता व सेवा-पुरवठादार धोरण
 
-**आवृत्ती:** 1.0 | **अंमलबजावणी:** 23 July 2026
+**आवृत्ती:** 2.0 | **अंमलबजावणी:** 18 December 2026
 
 ## 1. वर्गीकरण
 
@@ -39,3 +39,8 @@ Category rules पाळावेत. Licence suspension/expiry/restriction क�
 ## 8. कारवाई
 
 कंपनी enhanced verification, business classification, correction, suspension किंवा removal करू शकते. गंभीर/repeated breach मध्ये termination, record preservation व lawful reporting होऊ शकते. Business advertisers ना Additional Business Terms लागू आहेत.
+
+
+## आवृत्ती 2.0 — वैधानिक व कार्यप्रणाली सुधारणा
+
+खाजगी मालक, व्यावसायिक विक्रेता, दलाल, सेवा पुरवठादार व नियोक्ता यांत स्पष्ट भेद करावा. लागू GSTIN/MSME किंवा इतर नोंदणी, व्यवसाय माहिती, संपर्क, मालाचा उत्पत्ती देश, आयातदार व अटी द्याव्यात. वैयक्तिक आधार/PAN प्रत प्रसिद्ध करू नये. ईमेल पडताळणी म्हणजे ओळख/अधिकाराची हमी नाही.

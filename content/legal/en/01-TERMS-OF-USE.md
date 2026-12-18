@@ -1,14 +1,14 @@
 # Terms of Use and User Agreement
 
-**Version:** 1.0  
-**Effective from:** 23 July 2026  
-**Last updated:** 23 July 2026
+**Version:** 2.0  
+**Effective from:** 18 December 2026  
+**Last updated:** 18 December 2026
 
 These Terms govern access to and use of the My Classifieds website, services, accounts, advertisements, paid listing products and related features.
 
 ## 1. Operator and acceptance
 
-My Classifieds is owned and operated by **SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED**, CIN U74999PN2014PTC150594, having its registered office at Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133 (“Company”, “My Classifieds”, “we”, “us” or “our”).
+My Classifieds is owned and operated by **SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED**, CIN U85101PN2014PTC150594, having its registered office at G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102 (“Company”, “My Classifieds”, “we”, “us” or “our”).
 
 By creating an account, requesting an OTP, posting or responding to an advertisement, purchasing a listing service, clicking “I agree”, or otherwise using My Classifieds, you enter into an electronic contract with the Company and agree to these Terms and the policies incorporated below. If you do not agree, do not use the platform.
 
@@ -45,7 +45,7 @@ My Classifieds provides advertising space, search, discovery, contact and listin
 - does not guarantee identity, title, ownership, authority, legality, quality, safety, condition, price, availability, vacancy, employment, solvency, delivery, return, refund or performance; and
 - does not provide legal, financial, investment, tax, medical, employment or technical advice.
 
-OTP verification confirms access to a mobile number at a point in time; it is not identity, title or trust certification.
+Email OTP verification confirms access to an email inbox at a point in time; it is not identity, title or trust certification.
 
 ## 5. Account and OTP security
 
@@ -77,9 +77,9 @@ Communications through telephone, WhatsApp, email or third-party services are al
 
 Unless the checkout or posting screen states otherwise:
 
-- Free listing: ₹0, displayed for 7 days;
-- Paid listing: ₹199, displayed for 7 days;
-- Premium listing: ₹499, displayed for 30 days;
+- Free listing: ₹0, displayed for 5 days;
+- Paid listing: ₹299, displayed for 7 days;
+- Premium listing: ₹999, displayed for 30 days;
 - Featured add-on: ₹299, enhanced placement for 10 days for an eligible paid listing.
 
 A paid duration starts when the advertisement is approved and first published, not merely when payment is captured. A listing expires automatically at the end of its duration. We may send a reminder about two days before expiry, but reminder delivery is not guaranteed and does not extend the listing.
@@ -189,7 +189,12 @@ If a provision is unenforceable, it will be limited or severed without affecting
 ## 25. Contact
 
 **SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED**  
-CIN: U74999PN2014PTC150594  
-Registered office: Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133  
+CIN: U85101PN2014PTC150594  
+Registered office: G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102  
 Support: `connect@myclassifieds.in` | `+91 9673931166`  
-Grievance Officer: Shekhar V. K., Grievance Officer, Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133; `connect@myclassifieds.in`; +91 9673931166
+Grievance Officer: Shekhar V. K., Grievance Officer, G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102; `connect@myclassifieds.in`; +91 9673931166
+
+
+## Version 2.0 — operational and statutory updates
+
+New advertisements require verified email access. Phone and WhatsApp display are separate, voluntary choices; email verification is not identity or mobile verification. Free: 5 days; Paid: ₹299 for 7 days; Premium: ₹999 for 30 days; Business Annual: ₹10,999 for 365 days; Featured add-on: ₹299 for 10 days. Paid plus Featured costs ₹598 and includes at least 10 days of listing validity. Existing purchases retain their agreed consideration and validity. Material changes apply prospectively with notice and fresh acceptance when required.

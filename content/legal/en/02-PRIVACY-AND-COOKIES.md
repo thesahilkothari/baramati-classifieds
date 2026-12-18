@@ -1,16 +1,16 @@
 # Privacy and Cookies Policy
 
-**Version:** 1.0  
-**Effective from:** 23 July 2026  
-**Last updated:** 23 July 2026
+**Version:** 2.0  
+**Effective from:** 18 December 2026  
+**Last updated:** 18 December 2026
 
 This Policy explains how SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED (“Company”, “My Classifieds”, “we”, “us”) handles personal data when you use `myclassifieds.in`.
 
 ## 1. Data controller/fiduciary
 
 **Legal entity:** SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED  
-**CIN:** U74999PN2014PTC150594  
-**Registered office:** Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133  
+**CIN:** U85101PN2014PTC150594  
+**Registered office:** G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102  
 **Privacy grievance contact:** Shekhar V. K., Grievance Officer | `connect@myclassifieds.in` | +91 9673931166  
 **General support:** `connect@myclassifieds.in` | `+91 9673931166`
 
@@ -140,12 +140,7 @@ Essential cookies/local storage support session security, OTP flow, language, co
 
 Analytics cookies operate only if enabled in production and, where required, after consent. They measure aggregate use and performance. Advertising pixels must remain off unless separately approved, documented and consented to.
 
-The cookie panel must offer:
-
-- “Use essential only”;
-- “Allow analytics”;
-- “Manage preferences”; and
-- an equally easy withdrawal method.
+Before enabling optional cookies, an equally accessible consent and withdrawal control is required.
 
 Do not use pre-ticked consent, forced action, false urgency or confusing button design.
 
@@ -163,7 +158,7 @@ Privacy grievances may be sent to:
 
 **Privacy grievance contact:** Shekhar V. K., Grievance Officer  
 **Email:** `connect@myclassifieds.in`  
-**Postal address:** Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133  
+**Postal address:** G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102  
 **Telephone:** +91 9673931166
 
 The intermediary grievance timeline in the Grievance Policy applies where relevant. Statutory remedies remain available.
@@ -175,6 +170,11 @@ We will publish the new version and effective date. We will notify users and see
 ## 19. Contact
 
 **SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED**  
-CIN: U74999PN2014PTC150594  
-Registered office: Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133  
+CIN: U85101PN2014PTC150594  
+Registered office: G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102  
 `connect@myclassifieds.in` | `+91 9673931166`
+
+
+## Version 2.0 — operational and statutory updates
+
+Account access is verified by email OTP; the telephone number is not thereby verified. The phone and WhatsApp contact elections are separately recorded. The database is hosted on OVHcloud and the application on Vercel; access and processing may occur across locations subject to applicable safeguards. We do not claim that all processing is in India. Use [Privacy preferences](/privacy/preferences) to withdraw marketing consent or remove public contact buttons. Request withdrawal of marketing consent, removal of public contact details, correction or deletion via [report](/report) or connect@myclassifieds.in. Optional analytics or advertising pixels are not to be enabled without prior lawful consent and a functioning withdrawal control. The staged DPDP Act/Rules commencement is respected; principal data-fiduciary requirements are scheduled for May 2027.

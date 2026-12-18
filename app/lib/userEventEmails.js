@@ -47,7 +47,7 @@ function getAdUrl(ad) {
 
 function getMyAdsUrl(ad) {
   const params = new URLSearchParams();
-  if (ad?.mobile) params.set("mobile", ad.mobile);
+  if (ad?.user?.mobile || ad?.mobile) params.set("mobile", ad.user?.mobile || ad.mobile);
 
   const query = params.toString();
   return `${getBaseUrl()}/my-ads${query ? `?${query}` : ""}`;
@@ -56,7 +56,7 @@ function getMyAdsUrl(ad) {
 function getRenewUrl(ad) {
   const params = new URLSearchParams();
   if (ad?.id) params.set("adId", String(ad.id));
-  if (ad?.mobile) params.set("mobile", ad.mobile);
+  if (ad?.user?.mobile || ad?.mobile) params.set("mobile", ad.user?.mobile || ad.mobile);
 
   return `${getBaseUrl()}/renew?${params.toString()}`;
 }
@@ -64,7 +64,7 @@ function getRenewUrl(ad) {
 function getSoldStatusUrl(ad) {
   const params = new URLSearchParams();
   if (ad?.id) params.set("adId", String(ad.id));
-  if (ad?.mobile) params.set("mobile", ad.mobile);
+  if (ad?.user?.mobile || ad?.mobile) params.set("mobile", ad.user?.mobile || ad.mobile);
 
   return `${getBaseUrl()}/sold-status?${params.toString()}`;
 }

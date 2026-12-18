@@ -1,4 +1,6 @@
 export const REPORT_TYPES = [
+  { value: "INTIMATE_IMAGE_IMPERSONATION", label: "Non-consensual intimate imagery / sexual impersonation (victim or representative)", priority: "URGENT" },
+  { value: "AUTHORITY_ORDER", label: "Court or authorised government removal direction", priority: "URGENT" },
   { value: "FAKE_OR_FRAUD", label: "Fake / Fraud / Scam Listing", priority: "HIGH" },
   { value: "PROHIBITED_CONTENT", label: "Prohibited or Illegal Content", priority: "HIGH" },
   { value: "IP_INFRINGEMENT", label: "Trademark / Copyright / IP Infringement", priority: "HIGH" },
@@ -38,7 +40,7 @@ export function generateReportReference() {
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   const dd = String(date.getDate()).padStart(2, "0");
-  const random = Math.random().toString(36).slice(2, 8).toUpperCase();
+  const random = crypto.randomUUID().replaceAll("-", "").toUpperCase();
   return `MC-RPT-${yyyy}${mm}${dd}-${random}`;
 }
 
@@ -54,4 +56,11 @@ export function isValidEmail(value) {
   const email = String(value || "").trim();
   if (!email) return false;
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+export function reportDeadlineHours(type) {
+  if (type === "INTIMATE_IMAGE_IMPERSONATION") return 2;
+  if (type === "AUTHORITY_ORDER") return 3;
+  if (["PROHIBITED_CONTENT", "PRIVACY_OR_PERSONAL_DATA", "FAKE_OR_FRAUD", "SAFETY_OR_ILLEGAL"].includes(type)) return 36;
+  return 168;
 }

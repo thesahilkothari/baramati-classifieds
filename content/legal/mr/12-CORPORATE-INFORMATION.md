@@ -47,3 +47,8 @@ My Classifieds advertising space, search, discovery, contact आणि listing-p
 ## Legal notices
 
 Formal legal notices registered office वर पाठवावेत आणि copy `connect@myclassifieds.in` वर पाठवू शकता. लागू कायद्यानुसार आवश्यक असलेली service mode केवळ email communication मुळे waive होत नाही.
+
+
+## आवृत्ती 2.0 — वैधानिक व कार्यप्रणाली सुधारणा
+
+कंपनीशी संपर्कासाठी [तक्रार निवारण](/legal/grievance) व स्वतंत्र ग्राहक सहाय्यासाठी [राष्ट्रीय ग्राहक हेल्पलाइन](https://consumerhelpline.gov.in/) पहावी. अधिकृत पुष्टीशिवाय NCH भागीदारी किंवा वैधानिक प्रमाणपत्राचा दावा नाही. कंपनीचे करचलन व अधिकारी तपशील अधिकृत नोंदींनुसार पडताळावेत.

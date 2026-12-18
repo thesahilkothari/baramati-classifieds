@@ -31,11 +31,7 @@ function getReminderType(ad) {
 }
 
 function buildEmailForAd(ad) {
-  if (ad.adType === "FREE") {
-    return buildFreeAdExpiryReminderEmail(ad);
-  }
-
-  return buildPaidAdExpiryReminderEmail(ad);
+  return {subject:"Your My Classifieds listing expires soon",text:"Your classified #"+ad.id+" expires at "+ad.expiresAt.toISOString()+". Manage your listing at https://myclassifieds.in/my-ads. This is a service notice."};
 }
 
 function getNoticeUpdateData(ad, now) {

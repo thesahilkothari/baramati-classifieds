@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../../../lib/prisma";
 import { getAdminSession } from "../../../../../lib/adminAuth";
+import { lockKeys } from "../../../../../lib/security";
 import { applyPaidPlanToAd } from "../../../../../lib/paymentApply";
 import {
   buildPaymentRejectedEmail,
@@ -87,7 +88,11 @@ export async function PATCH(request, { params }) {
     }
 
     if (action === "REJECT") {
-      const rejectedPayment = await prisma.payment.update({
+      const rejectedPayment = await prisma.$transaction(async tx => {
+        await lockKeys(tx, ["payment-verify:" + payment.id, "ad-plan:" + payment.adId]);
+        const current = await tx.payment.findUnique({where:{id:payment.id}});
+        if (current?.status !== "PENDING_MANUAL_VERIFICATION") return null;
+        return tx.payment.update({
         where: { id: payment.id },
         data: {
           status: "REJECTED_MANUAL",
@@ -107,6 +112,8 @@ export async function PATCH(request, { params }) {
         }
       });
 
+      });
+      if (!rejectedPayment) return NextResponse.json({error:"Payment already processed."},{status:409});
       await safeSendUserEventEmail({
         to: getUserEmailFromAd(rejectedPayment.ad),
         email: buildPaymentRejectedEmail({
@@ -124,6 +131,9 @@ export async function PATCH(request, { params }) {
     let verifiedPayment = null;
 
     await prisma.$transaction(async (tx) => {
+      await lockKeys(tx, ["payment-verify:" + payment.id, "ad-plan:" + payment.adId]);
+      const current = await tx.payment.findUnique({where:{id:payment.id}});
+      if (current?.status !== "PENDING_MANUAL_VERIFICATION") return;
       verifiedPayment = await tx.payment.update({
         where: { id: payment.id },
         data: {
@@ -157,6 +167,7 @@ export async function PATCH(request, { params }) {
       }
     });
 
+    if (!verifiedPayment) return NextResponse.json({error:"Payment has already been processed or rejected."},{status:409});
     const updatedAd = await prisma.ad.findUnique({
       where: { id: payment.adId },
       include: {

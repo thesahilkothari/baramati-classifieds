@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import EmailOtpGate from "./EmailOtpGate";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ACTIVE_POLICY_VERSION,
@@ -39,6 +40,7 @@ const initialForm = {
   mobile: "",
   whatsapp: "",
   advertiserType: "",
+  businessName: "", businessRegistration: "", businessAddress: "", countryOfOrigin: "", importer: "",
   categoryId: "",
   cityId: "",
   title: "",
@@ -78,6 +80,15 @@ export default function PostAdForm({
       : initialForm.selectedPlan
   }));
   const [acceptedAllTerms, setAcceptedAllTerms] = useState(false);
+  const [isAdult, setIsAdult] = useState(false);
+  const [hasAuthority, setHasAuthority] = useState(false);
+  const [publicCall, setPublicCall] = useState(false);
+  const [publicWhatsApp, setPublicWhatsApp] = useState(false);
+  const [verifiedEmail, setVerifiedEmail] = useState("");
+  const handleVerified = useCallback((email) => {
+    setVerifiedEmail(email || "");
+    setForm(current => ({ ...current, email: email || "" }));
+  }, []);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -106,16 +117,24 @@ export default function PostAdForm({
 
   const requiresPayment = total.amount > 0;
 
-  const upiUrl = useMemo(
-    () =>
-      buildUpiPaymentUrl({
-        amount: total.amount,
-        adId: "",
-        planKey: form.selectedPlan,
-        referenceNumber: "NEW-AD"
-      }),
-    [form.selectedPlan, total.amount]
-  );
+  const [quote, setQuote] = useState(null);
+  const [quoteBusy, setQuoteBusy] = useState(false);
+  useEffect(() => { setQuote(null); }, [form.selectedPlan, form.includeFeatured, verifiedEmail]);
+  async function generateQuote() {
+    setError("");
+    const category = categories.find(c => String(c.id) === String(form.categoryId));
+    if (/real.?estate|property|properties/i.test(category?.slug || "") && form.advertiserType !== "OWNER") {setError("Commercial property listings require compliance review before payment. Contact support."); return;}
+    if (!acceptedAllTerms || !isAdult || !hasAuthority || !form.name || !form.mobile || !form.title || !form.description || !form.categoryId || !form.cityId || !form.advertiserType) {setError("Complete listing details and declarations before generating a payment quote."); return;}
+    if (form.advertiserType !== "OWNER" && form.advertiserType !== "OTHER" && (!form.businessName || !form.businessRegistration || !form.businessAddress || !form.countryOfOrigin)) {setError("Complete commercial seller disclosures first.");return;}
+    setQuoteBusy(true);
+    try {
+      const r = await fetch("/api/payment/quote", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({planKey:form.selectedPlan,includeFeatured:form.includeFeatured})});
+      const q = await r.json();
+      if (!r.ok) throw new Error(q.error);
+      setQuote(q);
+    } catch(e) {setError(e.message || "Unable to create checkout quote.");}
+    finally {setQuoteBusy(false);}
+  }
 
   useEffect(() => {
     if (!canAddFeatured && form.includeFeatured) {
@@ -160,7 +179,7 @@ export default function PostAdForm({
     setError("");
 
     const declarations = {
-      acceptsAllTerms: acceptedAllTerms
+      acceptsAllTerms: acceptedAllTerms, isAdult, hasAuthority, publicCall, publicWhatsApp
     };
 
     const declarationValidation = validatePostAdDeclarations(declarations);
@@ -189,6 +208,7 @@ export default function PostAdForm({
     }
 
     if (requiresPayment) {
+      if (!quote) {setError("Generate your payment quote before paying."); return;}
       if (!form.payerName.trim()) {
         setError(language === "mr" ? "कृपया payer name भरा." : "Please enter the payer name used for UPI payment.");
         return;
@@ -224,6 +244,7 @@ export default function PostAdForm({
           policyEffectiveDate: POLICY_EFFECTIVE_DATE,
           payment: requiresPayment
             ? {
+                quoteToken: quote.token,
                 provider: MANUAL_UPI_CONFIG.provider,
                 payerName: form.payerName,
                 payerMobile: form.payerMobile,
@@ -257,6 +278,8 @@ export default function PostAdForm({
       setIsSubmitting(false);
     }
   }
+
+  if (!verifiedEmail) return <EmailOtpGate initialLanguage={language} onVerified={handleVerified} />;
 
   return (
     <form onSubmit={handleSubmit} className="mt-8 space-y-6">
@@ -386,6 +409,7 @@ export default function PostAdForm({
               <p className="mt-1 text-3xl font-black text-red-700">
                 {formatManualAmount(total.amount)}
               </p>
+              <p className="text-sm font-bold">{total.durationDays} {language === "mr" ? "दिवस" : "days of listing validity"}</p>
             </div>
 
             <p className="max-w-md text-sm leading-6 text-slate-600">
@@ -398,113 +422,6 @@ export default function PostAdForm({
         </div>
       </section>
 
-      {requiresPayment && (
-        <section className="rounded-3xl border bg-white p-4 shadow-sm md:p-5">
-          <p className="text-sm font-black uppercase tracking-wide text-green-700">
-            {t(language, "step2")}
-          </p>
-
-          <h2 className="mt-1 text-2xl font-black uppercase text-slate-950">
-            {t(language, "payByUpi")}
-          </h2>
-
-          <div className="mt-5 grid gap-6 lg:grid-cols-[320px_1fr]">
-            <div className="rounded-3xl border-2 border-slate-900 bg-slate-50 p-4 text-center">
-              <img
-                src={MANUAL_UPI_CONFIG.qrImagePath}
-                alt="My Classifieds UPI QR code"
-                className="mx-auto w-full max-w-[260px] rounded-2xl border bg-white p-2"
-              />
-
-              <p className="mt-3 text-sm font-bold text-slate-700">
-                {t(language, "upiId")}:{" "}
-                <span className="font-black text-slate-950">
-                  {MANUAL_UPI_CONFIG.vpa}
-                </span>
-              </p>
-
-              <a
-                href={upiUrl}
-                className="mt-4 flex justify-center rounded-xl bg-green-600 px-5 py-3 text-sm font-black uppercase text-white hover:bg-green-700"
-              >
-                {t(language, "openUpiApp")}
-              </a>
-            </div>
-
-            <div>
-              <div className="rounded-2xl bg-blue-50 p-4 text-sm leading-6 text-blue-900">
-                {t(language, "payExactly")}{" "}
-                <span className="font-black">{formatManualAmount(total.amount)}</span>{" "}
-                for{" "}
-                <span className="font-black">
-                  {getLocalizedPlanName(selectedPlan, language)}
-                </span>
-                {form.includeFeatured ? " + Featured Add-on" : ""}.{" "}
-                {t(language, "afterPaymentEnterUtr")}
-              </div>
-
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <div>
-                  <label htmlFor="payerName" className="text-sm font-bold text-slate-700">
-                    {t(language, "payerName")}
-                  </label>
-                  <input
-                    id="payerName"
-                    name="payerName"
-                    value={form.payerName}
-                    onChange={updateField}
-                    className="mt-2 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700"
-                    required={requiresPayment}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="payerMobile" className="text-sm font-bold text-slate-700">
-                    {t(language, "payerMobile")}
-                  </label>
-                  <input
-                    id="payerMobile"
-                    name="payerMobile"
-                    value={form.payerMobile}
-                    onChange={updateField}
-                    className="mt-2 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700"
-                    inputMode="numeric"
-                    maxLength={10}
-                    required={requiresPayment}
-                  />
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <label htmlFor="transactionReference" className="text-sm font-bold text-slate-700">
-                  {t(language, "utrReference")}
-                </label>
-                <input
-                  id="transactionReference"
-                  name="transactionReference"
-                  value={form.transactionReference}
-                  onChange={updateField}
-                  className="mt-2 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700"
-                  required={requiresPayment}
-                />
-              </div>
-
-              <div className="mt-4">
-                <label htmlFor="paymentNote" className="text-sm font-bold text-slate-700">
-                  {t(language, "optionalPaymentNote")}
-                </label>
-                <textarea
-                  id="paymentNote"
-                  name="paymentNote"
-                  value={form.paymentNote}
-                  onChange={updateField}
-                  className="mt-2 min-h-20 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
 
       <section className="rounded-3xl border bg-white p-4 shadow-sm md:p-5">
         <p className="text-sm font-black uppercase tracking-wide text-blue-700">
@@ -543,11 +460,14 @@ export default function PostAdForm({
               type="email"
               name="email"
               value={form.email}
-              onChange={updateField}
+              readOnly
               className="mt-2 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700"
               placeholder={t(language, "emailPlaceholder")}
               required
             />
+            <button type="button" className="mt-2 text-sm underline" onClick={async () => {
+              await fetch("/api/user/email-otp/session", { method: "DELETE" }); handleVerified("");
+            }}>{language === "mr" ? "ईमेल बदला" : "Change verified email"}</button>
           </div>
 
           <div>
@@ -768,6 +688,124 @@ export default function PostAdForm({
           </span>
         </label>
       </section>
+
+      {form.advertiserType && form.advertiserType !== "OWNER" && form.advertiserType !== "OTHER" && <section className="rounded-2xl border bg-white p-4 space-y-3"><h2 className="font-bold">Commercial seller disclosures / व्यवसाय माहिती</h2><p>These details will be public. Never include personal Aadhaar or PAN details. Property project/agent listings require prior compliance review.</p>{[["businessName","Legal business name / व्यवसाय नाव"],["businessRegistration","Applicable government business registration (or explain not applicable)"],["businessAddress","Public business address / व्यवसाय पत्ता"],["countryOfOrigin","Country of origin / उत्पत्तीचा देश (or not applicable for services)"],["importer","Importer details, if applicable"]].map(([key,label])=><label key={key} className="block text-sm font-bold">{label}<input className="mt-1 w-full rounded border p-2" name={key} value={form[key]} onChange={updateField} required={key !== "importer"}/></label>)}</section>}
+      <section className="space-y-3 rounded-2xl border bg-white p-4 text-sm">
+        <h2 className="font-bold">{language === "mr" ? "स्वतंत्र घोषणा व संपर्क पर्याय" : "Declarations and contact preferences"}</h2>
+        <label className="flex gap-2"><input type="checkbox" required checked={isAdult} onChange={e => setIsAdult(e.target.checked)} />{language === "mr" ? "मी १८ वर्षे किंवा अधिक वयाचा/वयाची आहे." : "I am at least 18 years old."}</label>
+        <label className="flex gap-2"><input type="checkbox" required checked={hasAuthority} onChange={e => setHasAuthority(e.target.checked)} />{language === "mr" ? "ही जाहिरात प्रसिद्ध करण्याचा मला अधिकार आहे; माहिती खरी व कायदेशीर आहे." : "I have authority to publish this listing, and its information is truthful and lawful."}</label>
+        <label className="flex gap-2"><input type="checkbox" checked={publicCall} onChange={e => setPublicCall(e.target.checked)} />{language === "mr" ? "माझा फोन नंबर जाहिरातीत सार्वजनिक करा (ऐच्छिक)." : "Publish my phone number for calls (optional)."}</label>
+        <label className="flex gap-2"><input type="checkbox" checked={publicWhatsApp} onChange={e => setPublicWhatsApp(e.target.checked)} />{language === "mr" ? "माझा WhatsApp नंबर जाहिरातीत सार्वजनिक करा (ऐच्छिक)." : "Publish my WhatsApp number (optional; uses phone number if blank)."}</label>
+        <p>{language === "mr" ? "संपर्क पर्याय न निवडल्यास ग्राहक थेट संपर्क करू शकणार नाहीत." : "If neither contact option is selected, visitors cannot contact you directly."}</p>
+      </section>
+      {requiresPayment && (
+        <section className="rounded-3xl border bg-white p-4 shadow-sm md:p-5">
+          <p className="text-sm font-black uppercase tracking-wide text-green-700">
+            {t(language, "step2")}
+          </p>
+
+          <h2 className="mt-1 text-2xl font-black uppercase text-slate-950">
+            {t(language, "payByUpi")}
+          </h2>
+
+          <div className="mt-5 grid gap-6 lg:grid-cols-[320px_1fr]">
+            <div className="rounded-3xl border-2 border-slate-900 bg-slate-50 p-4 text-center">
+              {!quote && <button type="button" disabled={quoteBusy} onClick={generateQuote} className="rounded-xl bg-blue-800 p-3 text-white">{quoteBusy ? "Preparing..." : "Generate payment quote / देयक संदर्भ तयार करा"}</button>}
+              {quote && <><p className="mb-2 break-all text-xs">Reference: {quote.reference} (valid 24 hours)</p><img
+                src={quote.qr}
+                alt="My Classifieds UPI QR code"
+                className="mx-auto w-full max-w-[260px] rounded-2xl border bg-white p-2"
+              />
+
+              <p className="mt-3 text-sm font-bold text-slate-700">
+                {t(language, "upiId")}:{" "}
+                <span className="font-black text-slate-950">
+                  {MANUAL_UPI_CONFIG.vpa}
+                </span>
+              </p>
+
+              <a
+                href={quote.upiUrl}
+                className="mt-4 flex justify-center rounded-xl bg-green-600 px-5 py-3 text-sm font-black uppercase text-white hover:bg-green-700"
+              >
+                {t(language, "openUpiApp")}
+              </a></>}
+            </div>
+
+            <div>
+              <div className="rounded-2xl bg-blue-50 p-4 text-sm leading-6 text-blue-900">
+                {t(language, "payExactly")}{" "}
+                <span className="font-black">{formatManualAmount(total.amount)}</span>{" "}
+                for{" "}
+                <span className="font-black">
+                  {getLocalizedPlanName(selectedPlan, language)}
+                </span>
+                {form.includeFeatured ? " + Featured Add-on" : ""}.{" "}
+                {t(language, "afterPaymentEnterUtr")}
+              </div>
+
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div>
+                  <label htmlFor="payerName" className="text-sm font-bold text-slate-700">
+                    {t(language, "payerName")}
+                  </label>
+                  <input
+                    id="payerName"
+                    name="payerName"
+                    value={form.payerName}
+                    onChange={updateField}
+                    className="mt-2 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700"
+                    required={requiresPayment}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="payerMobile" className="text-sm font-bold text-slate-700">
+                    {t(language, "payerMobile")}
+                  </label>
+                  <input
+                    id="payerMobile"
+                    name="payerMobile"
+                    value={form.payerMobile}
+                    onChange={updateField}
+                    className="mt-2 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700"
+                    inputMode="numeric"
+                    maxLength={10}
+                    required={requiresPayment}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <label htmlFor="transactionReference" className="text-sm font-bold text-slate-700">
+                  {t(language, "utrReference")}
+                </label>
+                <input
+                  id="transactionReference"
+                  name="transactionReference"
+                  value={form.transactionReference}
+                  onChange={updateField}
+                  className="mt-2 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700"
+                  required={requiresPayment}
+                />
+              </div>
+
+              <div className="mt-4">
+                <label htmlFor="paymentNote" className="text-sm font-bold text-slate-700">
+                  {t(language, "optionalPaymentNote")}
+                </label>
+                <textarea
+                  id="paymentNote"
+                  name="paymentNote"
+                  value={form.paymentNote}
+                  onChange={updateField}
+                  className="mt-2 min-h-20 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       <button
         type="submit"

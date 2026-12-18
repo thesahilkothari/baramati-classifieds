@@ -23,7 +23,7 @@ function formatPrice(price) {
 }
 
 function getWhatsAppUrl(ad) {
-  const phone = ad.whatsapp || ad.mobile;
+  const phone = ad.whatsapp;
   const message = encodeURIComponent(
     `Hello, I am interested in your classified ad on My Classifieds: ${ad.title}`
   );
@@ -41,7 +41,7 @@ function getAdWhere(slug, now) {
   return {
     AND: [
       { slug },
-      { status: "ACTIVE" },
+      { status: "ACTIVE", soldStatus: { not: "SOLD" } },
       getAllowedAdCityWhere(),
       { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }
     ]
@@ -79,11 +79,12 @@ export default async function AdDetailPage({ params }) {
   const resolvedParams = await params;
   const ad = await prisma.ad.findFirst({
     where: getAdWhere(resolvedParams.slug, now),
-    include: { images: true, category: true, city: true }
+    include: { images: true, category: true, city: true, policyAcceptances: { orderBy: { id: "desc" }, take: 1, select: { declarations: true } } }
   });
 
   if (!ad) notFound();
 
+  const seller = ad.policyAcceptances?.[0]?.declarations?.businessDetails;
   const featured = isFeaturedAd(ad);
   const structuredData = [
     buildBreadcrumbSchema([
@@ -111,6 +112,7 @@ export default async function AdDetailPage({ params }) {
 
             <article className="mt-5 rounded-3xl border border-[#CBD5E1] bg-white p-6 shadow-sm">
               <div className="flex flex-wrap gap-2">
+                {ad.adType !== "FREE" && <span className="rounded bg-amber-100 px-3 py-1 text-xs font-bold">Sponsored</span>}
                 {featured && (
                   <span className="rounded bg-[#F59E0B] px-3 py-1 text-xs font-black uppercase text-[#0F172A]">
                     Featured
@@ -143,6 +145,7 @@ export default async function AdDetailPage({ params }) {
                 </p>
               </div>
 
+              {seller && <section className="mt-5 rounded-2xl border p-4"><h2 className="font-bold">Business seller information (advertiser-declared)</h2><dl>{[["Name","name"],["Registration","registration"],["Address","address"],["Origin","origin"],["Importer","importer"]].map(([label,key])=>seller[key] && <div key={key}><dt className="font-semibold">{label}</dt><dd>{String(seller[key])}</dd></div>)}</dl></section>}
               {ad.address && (
                 <div className="mt-6 rounded-2xl border border-[#CBD5E1] bg-white p-5">
                   <h2 className="text-xl font-black uppercase text-[#0F172A]">
@@ -171,20 +174,21 @@ export default async function AdDetailPage({ params }) {
               </p>
 
               <div className="mt-6 space-y-3">
-                <a
+                {ad.mobile && <a
                   href={`tel:${ad.mobile}`}
                   className="flex w-full justify-center rounded-xl bg-[#0F3D5E] px-5 py-3 font-black uppercase text-white hover:bg-[#0B2F49]"
                 >
                   Call Advertiser
-                </a>
-                <a
+                </a>}
+                {ad.whatsapp && <a
                   href={getWhatsAppUrl(ad)}
                   target="_blank"
                   rel="noreferrer"
                   className="flex w-full justify-center rounded-xl bg-[#0F766E] px-5 py-3 font-black uppercase text-white hover:bg-teal-800"
                 >
                   WhatsApp
-                </a>
+                </a>}
+                {!ad.mobile && !ad.whatsapp && <p>No public contact method has been selected.</p>}
                 <Link
                   href="/safety"
                   className="flex w-full justify-center rounded-xl border border-[#CBD5E1] px-5 py-3 font-black uppercase text-[#0F3D5E] hover:bg-[#F8FAFC]"

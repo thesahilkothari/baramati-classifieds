@@ -57,7 +57,7 @@ export const AD_PLANS = {
     key: "PAID_7_DAYS_FEATURED_10_DAYS",
     label: "Paid Classified + Featured Add-on",
     amount: 598,
-    durationDays: 7,
+    durationDays: 10,
     featuredDurationDays: 10,
     adType: "PAID",
     purpose: "PAID_AD_FEATURED_ADDON",

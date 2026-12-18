@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
+import { publicAdWhere, publicAdSelect } from "../../lib/publicAd";
+import { sortAdsForHomepage } from "../../lib/redesign/adViewModel";
 
 function distanceFormulaKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
@@ -19,7 +21,7 @@ function distanceFormulaKm(lat1, lon1, lat2, lon2) {
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
 
-  const q = searchParams.get("q");
+  const q = searchParams.get("q")?.trim().slice(0, 200);
   const city = searchParams.get("city");
   const category = searchParams.get("category");
   const lat = searchParams.get("lat");
@@ -28,11 +30,11 @@ export async function GET(req) {
 
   let ads = await prisma.ad.findMany({
     where: {
-      status: "ACTIVE",
+      AND: [publicAdWhere()],
       ...(q && {
         OR: [
-          { title: { contains: q } },
-          { description: { contains: q } }
+          { title: { contains: q, mode: "insensitive" } },
+          { description: { contains: q, mode: "insensitive" } }
         ]
       }),
       ...(city && {
@@ -46,15 +48,9 @@ export async function GET(req) {
         }
       })
     },
-    include: {
-      images: true,
-      city: true,
-      category: true
-    },
-    orderBy: [
-      { isFeatured: "desc" },
-      { createdAt: "desc" }
-    ]
+    select: { ...publicAdSelect, latitude: true, longitude: true },
+    orderBy: { createdAt: "desc" },
+    take: 500
   });
 
   if (lat && lng) {
@@ -72,5 +68,5 @@ export async function GET(req) {
     });
   }
 
-  return NextResponse.json({ ads });
+  return NextResponse.json({ ads: sortAdsForHomepage(ads).slice(0, 100).map(({ latitude, longitude, ...ad }) => ad) });
 }

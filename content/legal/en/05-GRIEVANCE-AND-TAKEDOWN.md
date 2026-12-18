@@ -1,13 +1,13 @@
 # Grievance, Report Abuse and Takedown Policy
 
-**Version:** 1.0 | **Effective:** 23 July 2026
+**Version:** 2.0 | **Effective:** 18 December 2026
 
 ## 1. Grievance Officer
 
 **Name:** Shekhar V. K.  
 **Designation:** Grievance Officer  
 **Company:** SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED  
-**Postal address:** Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133  
+**Postal address:** G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102  
 **Email:** `connect@myclassifieds.in`  
 **Telephone:** +91 9673931166  
 **Online form:** /legal/grievance
@@ -85,3 +85,8 @@ Do not submit false, malicious, repetitive or impersonated reports. Misuse may l
 ## 11. Consumer grievance particulars
 
 Where the complaint concerns a paid listing service supplied by the Company, include order/payment reference and requested remedy. The Company will not require a consumer to waive a statutory right as a condition of redressal.
+
+
+## Version 2.0 — operational and statutory updates
+
+Submit complaints at [Report a grievance](/report). Save the private reference and download the recorded complaint; track at [Track a report](/report/track). Intimate imagery/sexual impersonation by victim or authorised representative and qualifying court/government notices have statutory urgent 2-hour and 3-hour processes respectively; other statutory removal timelines apply as appropriate. Ordinary intermediary grievances are acknowledged within 24 hours and resolved within 7 days, subject to applicable law; consumer grievance acknowledgement within 48 hours and redress within one month do not dilute stricter duties. From 1 January 2027 provide a copy of the recorded consumer complaint. Appeals where applicable: [Grievance Appellate Committee](https://gac.gov.in/); consumer assistance: [National Consumer Helpline](https://consumerhelpline.gov.in/).

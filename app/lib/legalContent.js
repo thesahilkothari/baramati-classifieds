@@ -2,8 +2,9 @@ import fs from "fs/promises";
 import path from "path";
 import { normalizeCorporateText } from "./companyDetails";
 
-export const POLICY_VERSION = "1.0";
-export const POLICY_EFFECTIVE_DATE = "23 July 2026";
+import { ACTIVE_POLICY_VERSION, POLICY_EFFECTIVE_DATE_LABEL } from "./compliance";
+export const POLICY_VERSION = ACTIVE_POLICY_VERSION;
+export const POLICY_EFFECTIVE_DATE = POLICY_EFFECTIVE_DATE_LABEL;
 
 export const LEGAL_PAGES = [
   {
@@ -98,7 +99,7 @@ export function normalizeLegalLanguage(lang) {
   return lang === "mr" ? "mr" : "en";
 }
 
-export async function readLegalMarkdown({ slug, lang = "en" }) {
+export async function readLegalMarkdown({ slug, lang = "en", version = POLICY_VERSION }) {
   const page = getLegalPage(slug);
 
   if (!page) {
@@ -110,6 +111,7 @@ export async function readLegalMarkdown({ slug, lang = "en" }) {
     process.cwd(),
     "content",
     "legal",
+    ...(version === "1.0" ? ["archive", "v1.0"] : []),
     safeLang,
     page.file
   );

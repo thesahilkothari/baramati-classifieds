@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { lockKeys } from "./security";
 import { applyPaidPlanToAd } from "./paymentApply";
 import { normalizePaymentReference } from "./paymentReference";
 import {
@@ -180,6 +181,9 @@ export async function autoApplyMatchedPayment(prisma, { reference, amountInPaise
   let verifiedPayment = null;
 
   await prisma.$transaction(async (tx) => {
+    await lockKeys(tx, ["payment-verify:" + payment.id, "ad-plan:" + payment.adId]);
+    const current = await tx.payment.findUnique({where:{id:payment.id}});
+    if (current?.status !== "PENDING_MANUAL_VERIFICATION") return;
     verifiedPayment = await markPaymentPaidInsideTransaction(tx, payment, {
       verifiedBy: BANK_UPI_PROVIDER,
       note: note || "Automatically verified through bank webhook / UTR reconciliation.",
@@ -201,6 +205,7 @@ export async function autoApplyMatchedPayment(prisma, { reference, amountInPaise
     }
   });
 
+  if (!verifiedPayment) return {matched:false,reason:"Payment already processed."};
   const updatedAd = await prisma.ad.findUnique({
     where: { id: payment.adId },
     include: {

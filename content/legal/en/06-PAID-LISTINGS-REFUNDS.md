@@ -1,6 +1,6 @@
 # Paid Listings, Billing, Cancellation and Refund Policy
 
-**Version:** 1.0 | **Effective:** 23 July 2026
+**Version:** 2.0 | **Effective:** 18 December 2026
 
 This Policy applies only to payments made to SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED for My Classifieds listing-visibility services. It does not govern payment between users for listed goods, property, employment or services.
 
@@ -93,3 +93,8 @@ Submit through /contact or connect@myclassifieds.in with:
 ## 13. Statutory rights
 
 Nothing in this Policy limits a non-waivable right under the Consumer Protection Act, 2019, payment law or other applicable law.
+
+
+## Version 2.0 — operational and statutory updates
+
+Prices shown are final advertised charges for the listing service (applicable tax treatment must be reflected in the invoice). Paid + Featured: ₹598 for at least 10 days of listing validity including 10 days of featured placement; Premium + Featured: ₹1,298 for 30 days including 10 days featured. No auto-renewal or preselected optional charges. Existing confirmed orders and verifiable pending payments under prior agreed pricing will be reconciled, not automatically repriced. Refund or equivalent remedy is available as required for unavailable/undelivered services. We will not impose unilateral cancellation charges on a consumer unless similar charges are borne by us for unilateral cancellation by us, as required by Rule 4(8). Contact support before making another payment if payment is unresolved.

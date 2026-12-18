@@ -52,7 +52,8 @@ export default async function LegalDocumentPage({ params, searchParams }) {
 
   const lang = normalizeLegalLanguage(resolvedSearchParams?.lang);
   const title = getLegalTitle(page, lang);
-  const content = await readLegalMarkdown({ slug: page.slug, lang });
+  const version = resolvedSearchParams?.version === "1.0" ? "1.0" : POLICY_VERSION;
+  const content = await readLegalMarkdown({ slug: page.slug, lang, version });
 
   if (!content) {
     notFound();
@@ -70,7 +71,7 @@ export default async function LegalDocumentPage({ params, searchParams }) {
                 ← Legal Hub
               </Link>
               <p className="mt-4 text-xs font-black uppercase tracking-wide text-red-600">
-                Version {POLICY_VERSION} | Effective {POLICY_EFFECTIVE_DATE}
+                Version {version} | Effective {version === "1.0" ? "23 July 2026 (archived)" : POLICY_EFFECTIVE_DATE}
               </p>
               <h1 className="mt-2 text-3xl font-black uppercase text-slate-950 md:text-4xl">
                 {title}
@@ -78,14 +79,15 @@ export default async function LegalDocumentPage({ params, searchParams }) {
             </div>
 
             <Link
-              href={`/legal/${page.slug}?lang=${otherLang}`}
+              href={`/legal/${page.slug}?lang=${otherLang}${version === "1.0" ? "&version=1.0" : ""}`}
               className="rounded-xl border px-4 py-3 text-sm font-black uppercase text-slate-700 hover:bg-slate-50"
             >
               {lang === "mr" ? "Read in English" : "मराठीत वाचा"}
             </Link>
           </div>
 
-          <article className="mt-8">
+          <Link className="mt-4 inline-block text-sm underline" href={`/legal/${page.slug}?lang=${lang}${version === "1.0" ? "" : "&version=1.0"}`}>{version === "1.0" ? "View current policy / सध्याचे धोरण" : "Previous policy 1.0 / पूर्वीचे धोरण"}</Link>
+          <article className="mt-8" lang={lang}>
             <MarkdownContent content={content} />
           </article>
         </div>

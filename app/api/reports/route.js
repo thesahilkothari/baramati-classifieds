@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendTransactionalEmail } from "../../lib/emailService";
 import { prisma } from "../../lib/prisma";
 import {
   cleanMobile,
@@ -7,7 +8,7 @@ import {
   getAllowedReportTypeValues,
   getReportPriority,
   getReportType,
-  isValidEmail
+  isValidEmail, reportDeadlineHours
 } from "../../lib/reporting";
 
 export const runtime = "nodejs";
@@ -36,7 +37,7 @@ export async function POST(request) {
     const body = await request.json();
     const reportType = cleanText(body.reportType, 80);
     const reason = cleanText(body.reason, 180);
-    const description = String(body.description || "").trim();
+    const description = String(body.description || "").trim().slice(0, 5000);
     const reporterName = cleanText(body.reporterName, 120);
     const reporterEmail = cleanText(body.reporterEmail, 180).toLowerCase();
     const reporterMobile = cleanMobile(body.reporterMobile);
@@ -122,10 +123,18 @@ export async function POST(request) {
       return createdTicket;
     });
 
+    try {
+      await sendTransactionalEmail({to:process.env.ADMIN_NOTIFICATION_EMAIL || "connect@myclassifieds.in",subject:"Grievance received — " + priority,text:"Open the authenticated grievance dashboard promptly: https://myclassifieds.in/admin/grievances. Reference: "+ticket.referenceNumber+"; target hours: "+reportDeadlineHours(reportType)});
+      await prisma.reportActionLog.create({data:{reportTicketId:ticket.id,action:"ADMIN_ALERT_SENT",actor:"SYSTEM",note:"Notification provider accepted admin email."}});
+    } catch {
+      await prisma.reportActionLog.create({data:{reportTicketId:ticket.id,action:"ADMIN_ALERT_FAILED",actor:"SYSTEM",note:"Admin email alert failed; dashboard monitoring required."}}).catch(()=>{});
+    }
     return NextResponse.json({
       success: true,
       message: "Your report has been submitted. Please save the reference number for follow-up.",
-      referenceNumber: ticket.referenceNumber
+      referenceNumber: ticket.referenceNumber,
+      receipt: { referenceNumber: ticket.referenceNumber, receivedAt: ticket.createdAt, reportType, reason, description, pageUrl, evidenceUrl, status: ticket.status },
+      reviewTarget: new Date(ticket.createdAt.getTime() + reportDeadlineHours(reportType) * 3600000).toISOString()
     });
   } catch (error) {
     console.error("Report submission failed:", error);

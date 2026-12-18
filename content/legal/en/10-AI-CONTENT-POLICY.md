@@ -1,6 +1,6 @@
 # Synthetic and AI-Generated Content Policy
 
-**Version:** 1.0 | **Effective:** 23 July 2026
+**Version:** 2.0 | **Effective:** 18 December 2026
 
 ## 1. Scope
 
@@ -59,3 +59,8 @@ If the platform crosses the notified significant social media intermediary thres
 ## 7. Complaint
 
 Report synthetic impersonation, private/sexual imagery or deceptive AI content through the urgent category in the Grievance Policy.
+
+
+## Version 2.0 — operational and statutory updates
+
+Public ad-media upload is presently unavailable. Do not submit prohibited or deceptive synthetic content, including in text or external links; future media uploads require declaration, safeguards, provenance and legally required labelling before activation. Report suspected non-consensual synthetic imagery urgently.

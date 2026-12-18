@@ -83,11 +83,8 @@ export default function AdCard({ ad, language = "en" }) {
             <p className="font-[var(--font-inter)] text-xl font-black tracking-wide text-[#002741]">
               {card.price}
             </p>
-            {card.isVerified && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#E6FFFA] px-2 py-1 text-[10px] font-black uppercase text-[#0F766E]">
-                <ShieldCheck className="h-3 w-3" />
-                Verified
-              </span>
+            {ad.adType !== "FREE" && (
+              <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-bold text-amber-900">{language === "mr" ? "सशुल्क प्रायोजित" : "Sponsored"}</span>
             )}
           </div>
 

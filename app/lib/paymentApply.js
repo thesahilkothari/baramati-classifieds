@@ -38,7 +38,7 @@ export async function applyPaidPlanToAd(tx, { adId, planKey }) {
     updateData.expiryNoticeSentAt = null;
     updateData.renewalNoticeSentAt = null;
     updateData.followUpNoticeSentAt = null;
-    if (ad.status === "ACTIVE") updateData.expiresAt = addDays(now, 7);
+    if (ad.status === "ACTIVE") updateData.expiresAt = addDays(ad.expiresAt > now ? ad.expiresAt : now, plan.durationDays);
   }
 
   if (shouldApplyPremium) {
@@ -46,7 +46,7 @@ export async function applyPaidPlanToAd(tx, { adId, planKey }) {
     updateData.expiryNoticeSentAt = null;
     updateData.renewalNoticeSentAt = null;
     updateData.followUpNoticeSentAt = null;
-    if (ad.status === "ACTIVE") updateData.expiresAt = addDays(now, 30);
+    if (ad.status === "ACTIVE") updateData.expiresAt = addDays(ad.expiresAt > now ? ad.expiresAt : now, plan.durationDays);
   }
 
   if (shouldApplyBusinessAnnual) {
@@ -56,7 +56,7 @@ export async function applyPaidPlanToAd(tx, { adId, planKey }) {
     updateData.renewalNoticeSentAt = null;
     updateData.followUpNoticeSentAt = null;
     if (ad.status === "ACTIVE") {
-      const annualExpiry = addDays(now, 365);
+      const annualExpiry = addDays(ad.expiresAt > now ? ad.expiresAt : now, 365);
       updateData.expiresAt = annualExpiry;
       updateData.featuredUntil = annualExpiry;
     }
@@ -67,7 +67,11 @@ export async function applyPaidPlanToAd(tx, { adId, planKey }) {
       throw new Error("Featured add-on can be applied only to paid or premium ads.");
     }
     updateData.isFeatured = true;
-    if (ad.status === "ACTIVE") updateData.featuredUntil = addDays(now, 10);
+    if (ad.status === "ACTIVE") {
+      updateData.featuredUntil = addDays(ad.featuredUntil > now ? ad.featuredUntil : now, 10);
+      const baseExpiry = updateData.expiresAt || ad.expiresAt;
+      if (!baseExpiry || baseExpiry < updateData.featuredUntil) updateData.expiresAt = updateData.featuredUntil;
+    }
   }
 
   if (Object.keys(updateData).length === 0) return { plan, ad, updatedAd: ad, updateData };

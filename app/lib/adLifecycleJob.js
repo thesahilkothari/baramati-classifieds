@@ -48,7 +48,7 @@ async function expireAd({ ad, now, dryRun }) {
     };
   }
 
-  const email = buildAdExpiredEmail(ad);
+  const email = {subject:"Your My Classifieds listing has expired",text:"Your classified #"+ad.id+" has expired. Check status at https://myclassifieds.in/my-ads. This is a service notice."};
 
   if (dryRun) {
     return {
@@ -108,7 +108,7 @@ async function endFeaturedPlacement({ ad, now, dryRun }) {
     };
   }
 
-  const email = buildFeaturedEndedEmail(ad);
+  const email = {subject:"Your Featured placement has ended",text:"Featured placement for classified #"+ad.id+" has ended. Check status at https://myclassifieds.in/my-ads. This is a service notice."};
 
   if (dryRun) {
     return {

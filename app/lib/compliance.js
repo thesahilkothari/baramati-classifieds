@@ -1,13 +1,17 @@
-export const ACTIVE_POLICY_VERSION = "1.0";
+export const ACTIVE_POLICY_VERSION = "2.0";
 
-export const POLICY_EFFECTIVE_DATE = "2026-07-23";
+export const POLICY_EFFECTIVE_DATE = "2026-12-18";
 
-export const POLICY_EFFECTIVE_DATE_LABEL = "23 July 2026";
+export const POLICY_EFFECTIVE_DATE_LABEL = "18 December 2026";
 
 export const ADVERTISER_TYPES = [
   {
     value: "OWNER",
     label: "Owner / Seller"
+  },
+  {
+    value: "BUSINESS_ADVERTISER",
+    label: "Business Advertiser / Dealer"
   },
   {
     value: "BROKER_AGENT",
@@ -49,7 +53,7 @@ export function hasAcceptedConsolidatedPostingTerms(declarations) {
 }
 
 export function validatePostAdDeclarations(declarations) {
-  const isValid = hasAcceptedConsolidatedPostingTerms(declarations);
+  const isValid = hasAcceptedConsolidatedPostingTerms(declarations) && declarations?.isAdult === true && declarations?.hasAuthority === true;
 
   return {
     isValid,

@@ -1,13 +1,13 @@
 # तक्रार निवारण, Report Abuse व सामग्री काढणे धोरण
 
-**आवृत्ती:** 1.0 | **अंमलबजावणी:** 23 July 2026
+**आवृत्ती:** 2.0 | **अंमलबजावणी:** 18 December 2026
 
 ## 1. तक्रार अधिकारी
 
 **नाव:** Shekhar V. K.  
 **पद:** तक्रार अधिकारी  
 **कंपनी:** SAHIL KOTHARI ENTERPRISES PRIVATE LIMITED  
-**भारतामधील पत्ता:** Vardhaman Capital, Plot No. 13, Gat No. 42/1, Mouje Rui, Taluka Baramati, District Pune, Maharashtra – 413133  
+**भारतामधील पत्ता:** G. NO. 42/1, Plot No 13, RUI, NEAR MOTA NAGAR, Pune, BARAMATI, Maharashtra, India, 413102  
 **ईमेल:** `connect@myclassifieds.in`  
 **फोन:** +91 9673931166  
 **ऑनलाइन अर्ज:** /contact
@@ -71,3 +71,8 @@ My Classifieds emergency service नाही. तातडीचा धोक�
 खोटी, malicious, repeated किंवा impersonated complaint निषिद्ध आहे. Good-faith complaint फक्त uphold झाली नाही म्हणून दंडित केली जाणार नाही.
 
 Paid listing complaint मध्ये order/payment reference, ad ID व अपेक्षित remedy द्यावी. तक्रार निवारणासाठी ग्राहकास statutory right waive करण्यास भाग पाडले जाणार नाही.
+
+
+## आवृत्ती 2.0 — वैधानिक व कार्यप्रणाली सुधारणा
+
+[तक्रार नोंदवा](/report), गोपनीय संदर्भ क्रमांक जतन करा व नोंदविलेल्या तक्रारीची प्रत डाउनलोड करा. [स्थिती तपासा](/report/track). पात्र पीडित/प्रतिनिधींच्या अंतरंग प्रतिमा किंवा लैंगिक तोतयागिरी तक्रारींसाठी २ तास, पात्र न्यायालयीन/सरकारी आदेशांसाठी ३ तासांच्या वैधानिक प्रक्रिया लागू. सामान्य मध्यस्थ तक्रारीची २४ तासांत पोच व ७ दिवसांत निवारण; ग्राहक तक्रारीची ४८ तासांत पोच व एका महिन्यात निवारण या अटी अधिक कडक कर्तव्ये कमी करत नाहीत. १ जानेवारी २०२७ पासून नोंदविलेल्या ग्राहक तक्रारीची प्रत. [GAC](https://gac.gov.in/) व [राष्ट्रीय ग्राहक हेल्पलाइन](https://consumerhelpline.gov.in/).
