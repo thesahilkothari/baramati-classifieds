@@ -3,9 +3,9 @@ export const BUSINESS_ANNUAL_PLAN_KEY = "BUSINESS_ANNUAL_365_DAYS";
 export const AD_PLANS = {
   FREE_7_DAYS: {
     key: "FREE_7_DAYS",
-    label: "Free Classified - 7 Days",
+    label: "Free Classified - 5 Days",
     amount: 0,
-    durationDays: 7,
+    durationDays: 5,
     adType: "FREE",
     purpose: "FREE_AD",
     basePlan: "FREE",
@@ -96,6 +96,7 @@ export function addDays(date, days) {
 export function getDefaultExpiryForAdType(adType, fromDate = new Date()) {
   if (adType === "FEATURED") return addDays(fromDate, 365);
   if (adType === "PREMIUM") return addDays(fromDate, 30);
+  if (adType === "FREE") return addDays(fromDate, AD_PLANS.FREE_7_DAYS.durationDays);
   return addDays(fromDate, 7);
 }
 
