@@ -103,8 +103,8 @@ export function buildFreeAdExpiryReminderEmail(ad) {
     <p><strong>Recommended next step:</strong> upgrade or renew your ad to improve visibility and continue receiving responses.</p>
 
     <ul style="padding-left:20px;color:#334155">
-      <li><strong>Paid Ad - ₹199 / 7 days:</strong> higher priority than free listings and faster approval.</li>
-      <li><strong>Premium Ad - ₹499 / 30 days:</strong> longer duration, better visibility and more space for ad details.</li>
+      <li><strong>Paid Ad - ₹299 / 7 days:</strong> higher priority than free listings and faster approval.</li>
+      <li><strong>Premium Ad - ₹999 / 30 days:</strong> longer duration, better visibility and more space for ad details.</li>
       <li><strong>Featured Add-on - ₹299 / 10 days:</strong> top placement for eligible paid/premium ads.</li>
     </ul>
 
@@ -122,8 +122,8 @@ export function buildFreeAdExpiryReminderEmail(ad) {
     `City: ${ad.city?.name || "Maharashtra"}`,
     "",
     "Renew or upgrade options:",
-    "Paid Ad - ₹199 / 7 days",
-    "Premium Ad - ₹499 / 30 days",
+    "Paid Ad - ₹299 / 7 days",
+    "Premium Ad - ₹999 / 30 days",
     "Featured Add-on - ₹299 / 10 days for eligible paid/premium ads",
     "",
     `Open My Ads: ${myAdsUrl}`,

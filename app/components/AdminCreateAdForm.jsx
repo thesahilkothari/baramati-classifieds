@@ -5,7 +5,7 @@ import { useState } from "react";
 import { PLAN_FEATURES, BUSINESS_ANNUAL_PLAN_KEY, formatPlanAmount } from "../lib/planFeatures";
 
 const planOptions = [
-  { key: "FREE_7_DAYS", label: "Free", defaultDays: 7 },
+  { key: "FREE_7_DAYS", label: "Free", defaultDays: 5 },
   { key: "PAID_7_DAYS", label: "Paid", defaultDays: 7 },
   { key: "PREMIUM_30_DAYS", label: "Premium", defaultDays: 30 },
   { key: "FEATURED_10_DAYS", label: "Featured Add-on / Admin Featured", defaultDays: 10 },
@@ -25,7 +25,7 @@ const initialForm = {
   cityId: "",
   status: "ACTIVE",
   planKey: "FREE_7_DAYS",
-  durationDays: "7",
+  durationDays: "5",
   expiresAt: "",
   featuredDays: "10",
   featuredUntil: ""
