@@ -14,7 +14,7 @@ export const AD_PLANS = {
   PAID_7_DAYS: {
     key: "PAID_7_DAYS",
     label: "Paid Classified - 7 Days",
-    amount: 199,
+    amount: 299,
     durationDays: 7,
     adType: "PAID",
     purpose: "PAID_AD",
@@ -24,7 +24,7 @@ export const AD_PLANS = {
   PREMIUM_30_DAYS: {
     key: "PREMIUM_30_DAYS",
     label: "Premium Classified - 30 Days",
-    amount: 499,
+    amount: 999,
     durationDays: 30,
     adType: "PREMIUM",
     purpose: "PREMIUM_AD",
@@ -34,8 +34,7 @@ export const AD_PLANS = {
   BUSINESS_ANNUAL_365_DAYS: {
     key: BUSINESS_ANNUAL_PLAN_KEY,
     label: "Business Annual Classified - 1 Year",
-    amount: 5000,
-    oldAmount: 6000,
+    amount: 10999,
     durationDays: 365,
     featuredDurationDays: 365,
     adType: "FEATURED",
@@ -57,7 +56,7 @@ export const AD_PLANS = {
   PAID_7_DAYS_FEATURED_10_DAYS: {
     key: "PAID_7_DAYS_FEATURED_10_DAYS",
     label: "Paid Classified + Featured Add-on",
-    amount: 498,
+    amount: 598,
     durationDays: 7,
     featuredDurationDays: 10,
     adType: "PAID",
@@ -68,7 +67,7 @@ export const AD_PLANS = {
   PREMIUM_30_DAYS_FEATURED_10_DAYS: {
     key: "PREMIUM_30_DAYS_FEATURED_10_DAYS",
     label: "Premium Classified + Featured Add-on",
-    amount: 798,
+    amount: 1298,
     durationDays: 30,
     featuredDurationDays: 10,
     adType: "PREMIUM",
