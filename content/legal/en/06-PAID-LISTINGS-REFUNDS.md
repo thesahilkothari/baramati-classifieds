@@ -6,11 +6,14 @@ This Policy applies only to payments made to SAHIL KOTHARI ENTERPRISES PRIVATE L
 
 ## 1. Plans
 
+Pricing revision proposed for the next production release; completed purchases retain their agreed prices and validity.
+
 | Plan | Current price | Service period |
 |---|---:|---:|
 | Free | ₹0 | 7 days |
-| Paid | ₹199 | 7 days |
-| Premium | ₹499 | 30 days |
+| Paid | ₹299 | 7 days |
+| Premium | ₹999 | 30 days |
+| Business Annual | ₹10,999 | 365 days |
 | Featured add-on | ₹299 | 10 days on an eligible paid listing |
 
 The checkout will show the final price, tax treatment, features and duration before payment. A future price applies prospectively and does not change a completed purchase.
