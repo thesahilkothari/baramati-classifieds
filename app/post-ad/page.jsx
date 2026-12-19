@@ -4,12 +4,13 @@ import PostAdForm from "../components/PostAdForm";
 import { getLanguageFromCookieStore } from "../lib/i18n";
 import { getAllowedTier2Cities } from "../lib/locations";
 import { buildPageMetadata } from "../lib/seo";
-import { BUSINESS_ANNUAL_PLAN_KEY } from "../lib/adPlans";
+import Link from "next/link";
+import { AD_PLANS, BUSINESS_ANNUAL_PLAN_KEY } from "../lib/adPlans";
 
 export const metadata = buildPageMetadata({
-  title: "Post a Classified Ad in Baramati | My Classifieds",
+  title: "Post Free Classified Ads in Baramati | My Classifieds",
   description:
-    "Create a local classified advertisement for property, jobs, services, education, agriculture, vehicles and business opportunities in Baramati and Maharashtra.",
+    "Post a free classified ad for jobs, rental property, vehicles, goods or services in Baramati and Maharashtra. Choose a free or paid visibility plan.",
   path: "/post-ad"
 });
 
@@ -44,7 +45,7 @@ export default async function PostAdPage({ searchParams }) {
           </p>
 
           <h1 className="mt-3 max-w-4xl text-3xl font-black leading-tight text-[#0F3D5E] md:text-5xl">
-            Tell the right local people what you have to offer.
+            Post a free classified ad in Baramati and Maharashtra
           </h1>
 
           <p className="mt-4 max-w-3xl text-sm leading-7 text-[#475569] md:text-base">
@@ -55,6 +56,7 @@ export default async function PostAdPage({ searchParams }) {
             अचूक माहिती भरा, योग्य विभाग व ठिकाण निवडा आणि इच्छुकांना तुमच्याशी थेट संपर्क करू द्या.
           </p>
 
+          <p className="mt-4 text-sm text-slate-600">Need help preparing your title and description? <Link href="/guides/writing-a-classified-ad" className="font-bold text-[#0F3D5E] underline">Read our guide to writing a classified ad.</Link></p>
           <div className="mt-5 grid gap-3 md:grid-cols-2">
             <div className="rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 text-sm leading-6 text-[#475569]">
               <p className="font-black uppercase text-[#0F172A]">Clear ads get better responses</p>
@@ -65,7 +67,7 @@ export default async function PostAdPage({ searchParams }) {
             <div className="rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 text-sm leading-6 text-[#475569]">
               <p className="font-black uppercase text-[#0F172A]">Business annual plan available</p>
               <p className="mt-2">
-                Businesses, professionals and service providers can choose the annual plan at Rs. 5,000 instead of Rs. 6,000, with Premium features and default Featured visibility.
+                Businesses, professionals and service providers can choose annual featured visibility at ₹{AD_PLANS[BUSINESS_ANNUAL_PLAN_KEY].amount.toLocaleString("en-IN")} for {AD_PLANS[BUSINESS_ANNUAL_PLAN_KEY].durationDays} days. Free ads are valid for {AD_PLANS.FREE_7_DAYS.durationDays} days. View <Link href="/pricing" className="font-bold underline">all plans and current prices</Link>.
               </p>
             </div>
           </div>

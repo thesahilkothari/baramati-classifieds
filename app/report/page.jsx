@@ -4,7 +4,8 @@ import { buildPageMetadata } from "../lib/seo";
 export const metadata = buildPageMetadata({
   title: "Report Listing / Grievance | My Classifieds",
   description: "Report a classified listing, submit a grievance or raise a takedown request with My Classifieds.",
-  path: "/report"
+  path: "/report",
+  noIndex: true
 });
 
 export default async function ReportPage({ searchParams }) {

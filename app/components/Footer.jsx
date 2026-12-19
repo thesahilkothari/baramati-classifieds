@@ -13,7 +13,7 @@ const groups = [
     title: "Explore",
     links: [
       ["/ads", "Browse Ads"],
-      ["/ads", "Categories"],
+      ["/category/jobs", "Job Classifieds"],
       ["/pricing", "Pricing"],
       ["/post-ad", "Post an Advertisement"]
     ]
@@ -23,8 +23,11 @@ const groups = [
     links: [
       ["/about", "About"],
       ["/support", "Help Centre"],
+      ["/guides/writing-a-classified-ad", "How to Write an Ad"],
       ["/safety", "Safety Centre"],
-      ["/baramati/property", "Baramati Property"]
+      ["/baramati/property", "Baramati Property"],
+      ["/baramati/rentals", "Rooms & Flats for Rent"],
+      ["/baramati/used-vehicles", "Used Vehicles in Baramati"]
     ]
   },
   {
@@ -46,7 +49,10 @@ const groups = [
       ["/report", "Report an Advertisement"],
       ["/my-ads", "My Ads"],
       ["/baramati/jobs", "Baramati Jobs"],
-      ["/baramati/local-services", "Local Services"]
+      ["/baramati/local-services", "Local Services"],
+      ["/baramati/electronics", "Electronics in Baramati"],
+      ["/baramati/education", "Classes in Baramati"],
+      ["/maharashtra/agriculture-equipment", "Farm Equipment"]
     ]
   }
 ];

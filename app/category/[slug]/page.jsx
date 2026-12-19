@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdCard from "../../components/AdCard";
 import { prisma } from "../../lib/prisma";
-import { getAllowedAdCityWhere } from "../../lib/locations";
+import { publicAdWhere } from "../../lib/publicAd";
+import { getCategorySeo } from "../../lib/seoCategoryContent";
+import JsonLd from "../../components/JsonLd";
+import { buildBreadcrumbSchema, buildCollectionPageSchema, buildItemListSchema } from "../../lib/jsonLd";
 import { buildPageMetadata } from "../../lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -16,10 +19,8 @@ function formatSlug(slug) {
 
 function buildCategoryConditions({ categoryId, now }) {
   return [
-    { status: "ACTIVE" },
-    { categoryId },
-    getAllowedAdCityWhere(),
-    { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }
+    publicAdWhere(now),
+    { categoryId }
   ];
 }
 
@@ -27,6 +28,7 @@ function getAdInclude() {
   return {
     category: true,
     city: true,
+    images: { orderBy: { id: "asc" }, take: 1 },
     user: {
       select: { isVerified: true }
     }
@@ -61,10 +63,16 @@ export async function generateMetadata({ params }) {
   const resolvedParams = await params;
   const slug = resolvedParams.slug;
 
+  const category = await prisma.category.findUnique({ where: { slug }, select: { id: true, nameEn: true } });
+  if (!category) return buildPageMetadata({ title: "Category not found | My Classifieds", path: `/category/${slug}`, noIndex: true });
+  const seo = getCategorySeo(slug, category.nameEn);
+  const activeCount = await prisma.ad.count({ where: { AND: buildCategoryConditions({ categoryId: category.id, now: new Date() }) } });
   return buildPageMetadata({
-    title: `${formatSlug(slug)} Ads | My Classifieds`,
-    description: `Browse ${formatSlug(slug)} classified ads in approved tier-2 Maharashtra locations.`,
-    path: `/category/${slug}`
+    title: `${seo.title} | My Classifieds`,
+    description: seo.description,
+    path: `/category/${slug}`,
+    noIndex: activeCount === 0,
+    follow: true
   });
 }
 
@@ -73,17 +81,15 @@ export default async function CategoryPage({ params }) {
   const resolvedParams = await params;
   const slug = resolvedParams.slug;
 
-  let category = null;
+  const category = await prisma.category.findUnique({ where: { slug } });
+  if (!category) notFound();
   let regularFeaturedAds = [];
   let businessAnnualAds = [];
   let premiumAds = [];
   let paidAds = [];
   let freeAds = [];
 
-  try {
-    category = await prisma.category.findUnique({ where: { slug } });
-    if (!category) notFound();
-
+  {
     const categoryConditions = buildCategoryConditions({ categoryId: category.id, now });
     const include = getAdInclude();
     const activeFeaturedFilter = { OR: [{ featuredUntil: null }, { featuredUntil: { gt: now } }] };
@@ -136,24 +142,39 @@ export default async function CategoryPage({ params }) {
         take: 200
       })
     ]);
-  } catch (error) {
-    console.error("Category page fetch failed:", error);
   }
 
   const categoryName = category?.nameEn || formatSlug(slug);
   const categoryNameMr = category?.nameMr || "";
-  const totalAds = regularFeaturedAds.length + businessAnnualAds.length + premiumAds.length + paidAds.length + freeAds.length;
+  const seen = new Set();
+  const unique = (ads) => ads.filter((ad) => {
+    if (seen.has(ad.id)) return false;
+    seen.add(ad.id);
+    return true;
+  });
+  regularFeaturedAds = unique(regularFeaturedAds);
+  businessAnnualAds = unique(businessAnnualAds);
+  premiumAds = unique(premiumAds);
+  paidAds = unique(paidAds);
+  freeAds = unique(freeAds);
+  const visibleAds = [...regularFeaturedAds, ...businessAnnualAds, ...premiumAds, ...paidAds, ...freeAds];
+  const totalAds = visibleAds.length;
+  const seo = getCategorySeo(slug, categoryName);
 
   return (
     <main className="bg-slate-100">
+      <JsonLd data={[
+        buildBreadcrumbSchema([{ name: "Home", path: "/" }, { name: "Browse Ads", path: "/ads" }, { name: categoryName, path: `/category/${slug}` }]),
+        buildCollectionPageSchema({ title: seo.title, description: seo.description, path: `/category/${slug}` }),
+        buildItemListSchema(visibleAds)
+      ]} />
       <section className="bg-slate-950 px-4 py-10 text-white">
         <div className="mx-auto max-w-7xl">
           <Link href="/ads" className="text-sm font-semibold text-blue-300">← Back to Classified Board</Link>
-          <h1 className="mt-4 text-4xl font-black uppercase">{categoryName}</h1>
+          <h1 className="mt-4 text-3xl font-black md:text-4xl">{seo.title}</h1>
           {categoryNameMr && <p className="mt-2 text-xl font-semibold text-blue-200">{categoryNameMr}</p>}
-          <p className="mt-3 max-w-2xl text-slate-300">
-            Active non-expired classified ads in this category from approved tier-2 Maharashtra launch locations.
-          </p>
+          <p className="mt-3 max-w-2xl text-slate-300">{seo.description}</p>
+          {seo.introMr && <p lang="mr" className="mt-3 max-w-2xl text-sm leading-6 text-slate-200">{seo.introMr}</p>}
         </div>
       </section>
 
@@ -179,6 +200,12 @@ export default async function CategoryPage({ params }) {
             <CategoryAdSection title="Free Classifieds" borderClass="border-slate-900" ads={freeAds} />
           </div>
         )}
+        <section className="mt-6 rounded-2xl border bg-white p-5">
+          <h2 className="text-xl font-bold text-slate-900">What to check before responding</h2>
+          <p className="mt-2 text-sm leading-7 text-slate-700">{seo.tips}</p>
+          {seo.localPath && <Link href={seo.localPath} className="mt-4 inline-block font-bold text-[#0F3D5E] underline">{seo.localLabel}</Link>}
+          <p className="mt-4 text-sm text-slate-600">Need a different location? <Link href={`/ads?category=${slug}`} className="font-bold underline">Filter by city</Link> or <Link href="/post-ad" className="font-bold underline">post your ad</Link>.</p>
+        </section>
       </section>
     </main>
   );

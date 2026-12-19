@@ -7,20 +7,25 @@ import JsonLd from "../components/JsonLd";
 import { getLanguageFromCookieStore } from "../lib/i18n";
 import {
   ALLOWED_TIER2_LOCATION_SLUGS,
-  getAllowedAdCityWhere,
   getAllowedTier2Cities,
   isAllowedTier2LocationSlug
 } from "../lib/locations";
 import { buildPageMetadata } from "../lib/seo";
+import { publicAdWhere } from "../lib/publicAd";
 import { buildBreadcrumbSchema, buildCollectionPageSchema, buildItemListSchema } from "../lib/jsonLd";
 
 export const dynamic = "force-dynamic";
-export const metadata = buildPageMetadata({
-  title: "Browse Local Classified Ads in Baramati | My Classifieds",
-  description:
-    "Search local advertisements by keyword, category and location. Contact the advertiser directly after checking the details.",
-  path: "/ads"
-});
+export async function generateMetadata({ searchParams }) {
+  const params = (await searchParams) || {};
+  const filtered = ["q", "category", "city", "condition", "posted", "minPrice", "maxPrice", "sort", "page"].some((key) => Boolean(params[key]));
+  return buildPageMetadata({
+    title: filtered ? "Search Classified Ads | My Classifieds" : "Browse Classified Ads in Maharashtra | My Classifieds",
+    description: "Browse current classified ads by category and location across supported towns in Maharashtra. Contact advertisers directly after checking their details.",
+    path: "/ads",
+    noIndex: filtered,
+    follow: true
+  });
+}
 
 function getNumericValue(value) {
   const cleaned = String(value || "").replace(/[^\d.]/g, "");
@@ -72,11 +77,7 @@ function buildBaseWhere({ searchParams, now }) {
   const maxPrice = getNumericValue(searchParams.maxPrice);
   const postedDate = getPostedDate(posted);
 
-  const andConditions = [
-    { status: "ACTIVE" },
-    getAllowedAdCityWhere(),
-    { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }
-  ];
+  const andConditions = [publicAdWhere(now)];
 
   if (q) {
     andConditions.push({
@@ -122,6 +123,7 @@ async function fetchRankedAds(baseWhere, now) {
   const include = {
     category: true,
     city: true,
+    images: { orderBy: { id: "asc" }, take: 1 },
     user: { select: { isVerified: true } }
   };
 
@@ -211,7 +213,7 @@ export default async function AdsPage({ searchParams }) {
             { name: "Browse Ads", path: "/ads" }
           ]),
           buildCollectionPageSchema({
-            title: "Find what Baramati is offering today | My Classifieds",
+            title: "Browse local classified ads in Maharashtra | My Classifieds",
             description:
               "Search local advertisements by keyword, category and location. Contact the advertiser directly after checking the details.",
             path: "/ads"
@@ -227,7 +229,7 @@ export default async function AdsPage({ searchParams }) {
               <div>
                 <p className="text-xs font-black uppercase tracking-wide text-[#C2410C]">Browse Local Ads</p>
                 <h1 className="mt-2 text-3xl font-black leading-tight text-[#0F3D5E] md:text-5xl">
-                  Find what Baramati is offering today
+                  Browse local classified ads in Maharashtra
                 </h1>
                 <p className="mt-3 max-w-3xl text-sm leading-7 text-[#475569] md:text-base">
                   Search local advertisements by keyword, category and location. Contact the advertiser directly after checking the details.

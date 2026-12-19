@@ -3,31 +3,30 @@ import { buildPageMetadata } from "./seo";
 export const landingPages = {
   baramatiProperty: {
     path: "/baramati/property",
-    title: "Property Classifieds in Baramati | My Classifieds",
+    title: "Property for Sale in Baramati | Flats, Houses & Plots",
     description:
-      "Browse approved property classifieds in Baramati for residential, commercial and rental needs on My Classifieds.",
-    h1: "Property Classifieds in Baramati",
+      "Browse property classifieds in Baramati for flats, houses, plots and commercial property. Check current advertisements and contact the advertiser directly.",
+    h1: "Property for Sale in Baramati",
     eyebrow: "Baramati Real Estate",
     categorySlug: "real-estate",
     citySlug: "baramati",
     searchHref: "/ads?category=real-estate&city=baramati",
     introEn:
-      "Find local property advertisements in Baramati, including sale, rent and real-estate opportunities posted by users and reviewed under My Classifieds moderation rules.",
+      "Find local property advertisements in Baramati, including flats, houses, plots and commercial property posted by users and reviewed under My Classifieds moderation rules.",
     introMr:
-      "बारामतीमधील मालमत्ता, विक्री, भाडे व रिअल इस्टेट जाहिराती येथे पाहा. प्रत्येक जाहिरात My Classifieds च्या moderation प्रक्रियेअंतर्गत प्रकाशित केली जाते.",
+      "बारामतीमध्ये विक्रीसाठी फ्लॅट, घर, प्लॉट व व्यावसायिक मालमत्तेच्या जाहिराती पाहा. मालकीची कागदपत्रे व लागू परवानग्या स्वतंत्रपणे तपासा.",
     note:
       "My Classifieds does not verify title, ownership, RERA status or transaction documents. Buyers and tenants should independently verify all documents before payment.",
     breadcrumb: [
       { name: "Home", path: "/" },
-      { name: "Baramati", path: "/ads?city=baramati" },
       { name: "Property", path: "/baramati/property" }
     ]
   },
   baramatiJobs: {
     path: "/baramati/jobs",
-    title: "Jobs in Baramati | My Classifieds",
+    title: "Jobs in Baramati | Local Job Vacancies | My Classifieds",
     description:
-      "Browse approved job classifieds in Baramati for local employment, office, field and service opportunities.",
+      "Find local job vacancies in Baramati, including office, retail, field, teaching and service roles when listed. Browse current classifieds or post a hiring ad.",
     h1: "Jobs in Baramati",
     eyebrow: "Local Employment",
     categorySlug: "jobs",
@@ -41,16 +40,15 @@ export const landingPages = {
       "Never pay for a job offer without independent verification. My Classifieds does not guarantee employment, salary or employer identity.",
     breadcrumb: [
       { name: "Home", path: "/" },
-      { name: "Baramati", path: "/ads?city=baramati" },
       { name: "Jobs", path: "/baramati/jobs" }
     ]
   },
   baramatiUsedVehicles: {
     path: "/baramati/used-vehicles",
-    title: "Used Vehicles in Baramati | My Classifieds",
+    title: "Used Cars & Bikes in Baramati | My Classifieds",
     description:
       "Browse approved used vehicle classifieds in Baramati for two-wheelers, cars and local vehicle listings.",
-    h1: "Used Vehicles in Baramati",
+    h1: "Used Cars, Bikes & Vehicles in Baramati",
     eyebrow: "Vehicles",
     categorySlug: "vehicles",
     citySlug: "baramati",
@@ -63,13 +61,12 @@ export const landingPages = {
       "Verify RC, insurance, loan/hypothecation status, challans and physical condition before purchase.",
     breadcrumb: [
       { name: "Home", path: "/" },
-      { name: "Baramati", path: "/ads?city=baramati" },
       { name: "Used Vehicles", path: "/baramati/used-vehicles" }
     ]
   },
   baramatiLocalServices: {
     path: "/baramati/local-services",
-    title: "Local Services in Baramati | My Classifieds",
+    title: "Local Services & Repairs in Baramati | My Classifieds",
     description:
       "Browse approved local service classifieds in Baramati for household, business, repair and professional services.",
     h1: "Local Services in Baramati",
@@ -85,16 +82,57 @@ export const landingPages = {
       "My Classifieds facilitates advertisements only and does not certify service quality, licence or performance.",
     breadcrumb: [
       { name: "Home", path: "/" },
-      { name: "Baramati", path: "/ads?city=baramati" },
       { name: "Local Services", path: "/baramati/local-services" }
     ]
   },
+  baramatiRentals: {
+    path: "/baramati/rentals",
+    title: "Rooms, PG & Flats for Rent in Baramati | My Classifieds",
+    description: "Browse room rental, PG accommodation, flats and houses for rent in Baramati. Compare listed rent, location and amenities or post a rental ad.",
+    h1: "Rooms, PG Accommodation & Flats for Rent in Baramati",
+    eyebrow: "Rent / Let",
+    categorySlug: "to-rent-let",
+    citySlug: "baramati",
+    searchHref: "/ads?category=to-rent-let&city=baramati",
+    introEn: "Looking for a room, paying guest accommodation, flat, house or shop on rent in Baramati? Browse current rental classifieds and contact the advertiser directly. Students and working residents can compare location, rent and facilities where the information has been supplied.",
+    introMr: "बारामतीमध्ये भाड्याने खोली, पीजी, फ्लॅट, घर किंवा दुकान शोधत आहात? विद्यार्थी व नोकरी करणाऱ्यांसाठी भाडे, ठिकाण आणि सुविधा यांची माहिती जाहिरातींमधून पाहा.",
+    note: "Visit the premises and verify the owner's authority before paying a deposit. Confirm rent, utility charges, notice period and registration requirements for the agreement.",
+    breadcrumb: [{ name: "Home", path: "/" }, { name: "Baramati Rentals", path: "/baramati/rentals" }]
+  },
+  baramatiElectronics: {
+    path: "/baramati/electronics",
+    title: "Used Mobiles, Electronics & Appliances in Baramati",
+    description: "Browse electronics, used mobiles, computers, appliances and repair service classifieds in Baramati. See current ads and contact sellers directly.",
+    h1: "Electronics, Used Mobiles & Appliances in Baramati",
+    eyebrow: "Buy, sell and repair",
+    categorySlug: "electronics",
+    citySlug: "baramati",
+    searchHref: "/ads?category=electronics&city=baramati",
+    introEn: "Browse electronics advertisements in Baramati for mobiles, computers, appliances, accessories and related services when listed. Compare the model, price, condition and any warranty terms before contacting the seller.",
+    introMr: "बारामतीतील जुने मोबाईल, संगणक, इलेक्ट्रॉनिक उपकरणे, घरगुती उपकरणे व दुरुस्ती सेवांच्या जाहिराती पाहा. मॉडेल, किंमत आणि वस्तूची स्थिती तपासा.",
+    note: "Test the item, check the serial number and proof of purchase. Do not send advance payments to unverified sellers.",
+    breadcrumb: [{ name: "Home", path: "/" }, { name: "Baramati Electronics", path: "/baramati/electronics" }]
+  },
+  baramatiEducation: {
+    path: "/baramati/education",
+    title: "Tuition, Classes & Education in Baramati | My Classifieds",
+    description: "Find Baramati education classifieds for tuition, coaching classes, training courses, educational resources and related opportunities.",
+    h1: "Tuition, Classes & Education in Baramati",
+    eyebrow: "Learning and training",
+    categorySlug: "education",
+    citySlug: "baramati",
+    searchHref: "/ads?category=education&city=baramati",
+    introEn: "Explore education-related advertisements in Baramati, including tuition, coaching, skill training, educational materials and opportunities when available. Compare course content and suitability before speaking with the advertiser.",
+    introMr: "बारामतीतील शिकवणी, कोचिंग क्लासेस, कौशल्य प्रशिक्षण, अभ्यासक्रम आणि शैक्षणिक साहित्याच्या उपलब्ध जाहिराती पाहा.",
+    note: "Verify qualifications, fees, schedule, refund terms and any certification or admission claims before enrolling.",
+    breadcrumb: [{ name: "Home", path: "/" }, { name: "Baramati Education", path: "/baramati/education" }]
+  },
   maharashtraAgricultureEquipment: {
     path: "/maharashtra/agriculture-equipment",
-    title: "Agriculture Equipment Classifieds in Maharashtra | My Classifieds",
+    title: "Farm Machinery & Agriculture Equipment in Maharashtra",
     description:
       "Browse approved agriculture equipment classifieds in Maharashtra, including farm machinery and local farm-use equipment listings.",
-    h1: "Agriculture Equipment Classifieds in Maharashtra",
+    h1: "Agriculture Equipment & Farm Machinery in Maharashtra",
     eyebrow: "Farm and Agriculture",
     categorySlug: "agriculture-equipment",
     citySlug: null,
@@ -107,7 +145,6 @@ export const landingPages = {
       "Inspect equipment personally where possible and avoid advance payments without reliable verification.",
     breadcrumb: [
       { name: "Home", path: "/" },
-      { name: "Maharashtra", path: "/ads" },
       {
         name: "Agriculture Equipment",
         path: "/maharashtra/agriculture-equipment"
@@ -125,3 +162,8 @@ export function getLandingPageMetadata(config) {
 }
 
 export const landingPageSitemapRoutes = Object.values(landingPages).map((page) => page.path);
+
+export const baramatiLandingPages = Object.values(landingPages).filter((page) => page.citySlug === "baramati");
+export function getLocalLandingPage(categorySlug, citySlug) {
+  return Object.values(landingPages).find((page) => page.citySlug === citySlug && page.categorySlug === categorySlug) || null;
+}

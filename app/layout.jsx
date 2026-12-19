@@ -20,7 +20,10 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap"
 });
 
-export const metadata = buildPageMetadata();
+const baseMetadata = buildPageMetadata();
+// Individual public pages declare their own canonical URL, not the homepage URL.
+delete baseMetadata.alternates;
+export const metadata = baseMetadata;
 
 export const viewport = {
   width: "device-width",

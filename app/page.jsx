@@ -9,6 +9,8 @@ import JsonLd from "./components/JsonLd";
 import { getLanguageFromCookieStore } from "./lib/i18n";
 import { buildOrganizationSchema, buildWebSiteSchema } from "./lib/jsonLd";
 import { buildPageMetadata } from "./lib/seo";
+import { publicAdWhere } from "./lib/publicAd";
+import { baramatiLandingPages, landingPages } from "./lib/seoLandingPages";
 import { reactivateFutureDatedExpiredAds } from "./lib/adStatusRepair";
 import { BRAND_SIGNATURE_EN, BRAND_SIGNATURE_MR } from "./lib/brandCopy";
 import { sortAdsForHomepage } from "./lib/redesign/adViewModel";
@@ -16,9 +18,9 @@ import { sortAdsForHomepage } from "./lib/redesign/adViewModel";
 export const dynamic = "force-dynamic";
 
 export const metadata = buildPageMetadata({
-  title: "Classified Ads in Baramati: Property, Jobs & Services | My Classifieds",
+  title: "Baramati Classified Ads | Jobs, Rent & Property | My Classifieds",
   description:
-    "Post and browse local classified advertisements for property, jobs, vehicles, agriculture, education, services and business opportunities in Baramati and across Maharashtra.",
+    "Find local jobs, rooms for rent, property, used vehicles, electronics and services in Baramati and Maharashtra. Browse ads or post a free classified.",
   path: "/"
 });
 
@@ -44,10 +46,7 @@ async function getHomeAds() {
   await reactivateFutureDatedExpiredAds(prisma);
 
   const ads = await prisma.ad.findMany({
-    where: {
-      status: "ACTIVE",
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
-    },
+    where: publicAdWhere(now),
     include: getAdInclude(),
     orderBy: { createdAt: "desc" },
     take: 100
@@ -82,11 +81,12 @@ export default async function HomePage() {
                 Baramati-first local classifieds
               </p>
               <h1 className="mt-3 max-w-4xl font-[var(--font-plus-jakarta)] text-3xl font-black leading-tight tracking-tight text-[#002741] md:text-5xl">
-                Find, post and connect directly through trusted local advertisements.
+                Baramati classified ads: find, post and connect locally.
               </h1>
               <p className="mt-4 max-w-3xl text-base leading-7 text-[#42474E] md:text-lg">
-                Browse active advertisements for property, jobs, vehicles, agriculture, education, services and business opportunities across Baramati and Maharashtra.
+                Find jobs in Baramati, rooms and flats for rent, property for sale, used vehicles, electronics and local services. Browse current advertisements across Maharashtra or post your own free classified.
               </p>
+              <p lang="mr" className="mt-3 text-sm leading-6 text-[#42474E]">बारामतीतील नोकरी, भाड्याने रूम व फ्लॅट, मालमत्ता, जुनी वाहने, इलेक्ट्रॉनिक वस्तू आणि स्थानिक सेवांच्या जाहिराती पाहा. आपली मोफत जाहिरात द्या.</p>
               <p className="mt-3 text-sm font-black text-[#0F766E] md:text-base">
                 {BRAND_SIGNATURE_MR} / {BRAND_SIGNATURE_EN}
               </p>
@@ -115,7 +115,7 @@ export default async function HomePage() {
               </p>
               <div className="mt-4 space-y-3">
                 {[
-                  "All active ads are shown from your live database.",
+                  "Browse active, approved advertisements in supported locations.",
                   "Featured and Business Annual ads get priority, without hiding other active ads.",
                   "Users contact advertisers directly by the details available in each ad.",
                   "Safety reminders, reporting and moderation support responsible use."
@@ -145,7 +145,7 @@ export default async function HomePage() {
                   </span>
                 </div>
                 <p className="mt-2 text-sm leading-6 text-[#72777E]">
-                  Unified live ranking: regular Featured, Business Annual, Premium, Paid, Free, then any other active ad fallback.
+                  Featured and paid listings receive priority placement. Browse all current advertisements using category and location filters.
                 </p>
               </div>
 
@@ -179,6 +179,27 @@ export default async function HomePage() {
                 ))}
               </div>
             )}
+          </div>
+        </section>
+
+        <section className="border-y border-slate-200 bg-white px-4 py-8 sm:px-6">
+          <div className="mx-auto max-w-7xl">
+            <h2 className="font-[var(--font-plus-jakarta)] text-2xl font-extrabold text-[#002741]">Explore classifieds in Baramati</h2>
+            <p className="mt-2 text-sm text-slate-600">Find the category that matches what you need, check current ads, and contact the advertiser directly.</p>
+            <nav aria-label="Baramati classifieds by topic" className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {baramatiLandingPages.map((page) => (
+                <Link key={page.path} href={page.path} className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-[#0F3D5E] hover:bg-slate-50">
+                  <span>{page.h1}</span><ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                </Link>
+              ))}
+              <Link href={landingPages.maharashtraAgricultureEquipment.path} className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-[#0F3D5E] hover:bg-slate-50">
+                <span>Farm machinery in Maharashtra</span><ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+              </Link>
+            </nav>
+            <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-[#0F3D5E]">
+              {categories.map((category) => <Link key={category.slug} href={`/category/${category.slug}`} className="underline underline-offset-4">{category.nameEn} ads</Link>)}
+              <Link href="/guides/writing-a-classified-ad" className="underline underline-offset-4">How to write a classified ad</Link>
+            </div>
           </div>
         </section>
 

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "../../lib/prisma";
-import { buildPageMetadata } from "../../lib/seo";
-import { getAllowedAdCityWhere } from "../../lib/locations";
+import { buildPageMetadata, cleanSeoText } from "../../lib/seo";
+import { getLocalLandingPage } from "../../lib/seoLandingPages";
+import { publicAdWhere } from "../../lib/publicAd";
 import JsonLd from "../../components/JsonLd";
 import {
   buildBreadcrumbSchema,
@@ -41,9 +42,7 @@ function getAdWhere(slug, now) {
   return {
     AND: [
       { slug },
-      { status: "ACTIVE", soldStatus: { not: "SOLD" } },
-      getAllowedAdCityWhere(),
-      { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }
+      publicAdWhere(now)
     ]
   };
 }
@@ -66,9 +65,15 @@ export async function generateMetadata({ params }) {
 
   const image = ad.images?.[0]?.url || "/opengraph-image";
 
+  const cityName = ad.city?.name || "Maharashtra";
+  const titleText = cleanSeoText(ad.title, 58);
+  const localTitle = titleText.toLocaleLowerCase("en-IN").includes(cityName.toLocaleLowerCase("en-IN"))
+    ? titleText
+    : `${cleanSeoText(ad.title, Math.max(32, 58 - cityName.length - 4))} in ${cityName}`;
+  const description = cleanSeoText(`${ad.category?.nameEn || "Classified"} in ${cityName}. ${ad.description}`, 160);
   return buildPageMetadata({
-    title: `${ad.title} | My Classifieds`,
-    description: ad.description.slice(0, 150),
+    title: `${localTitle} | My Classifieds`,
+    description,
     path: `/ads/${ad.slug}`,
     image
   });
@@ -84,6 +89,8 @@ export default async function AdDetailPage({ params }) {
 
   if (!ad) notFound();
 
+  const localLanding = getLocalLandingPage(ad.category?.slug, ad.city?.slug);
+  const categoryHref = ad.category?.slug ? `/category/${ad.category.slug}` : "/ads";
   const seller = ad.policyAcceptances?.[0]?.declarations?.businessDetails;
   const featured = isFeaturedAd(ad);
   const structuredData = [
@@ -92,7 +99,7 @@ export default async function AdDetailPage({ params }) {
       { name: "Browse Ads", path: "/ads" },
       {
         name: ad.category?.nameEn || "Classified",
-        path: `/ads?category=${ad.category?.slug || ""}`
+        path: localLanding?.path || categoryHref
       },
       { name: ad.title, path: `/ads/${ad.slug}` }
     ]),
@@ -155,6 +162,21 @@ export default async function AdDetailPage({ params }) {
                 </div>
               )}
 
+              {ad.images?.length > 0 && (
+                <section className="mt-6">
+                  <h2 className="text-xl font-bold text-slate-900">Ad photographs</h2>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {ad.images.filter((image) => { try { return new URL(image.url).protocol === "https:" && new URL(image.url).hostname === "res.cloudinary.com"; } catch { return false; } }).map((image, index) => (
+                      <img key={image.id || index} src={image.url} alt={`${ad.title} – photo ${index + 1}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="aspect-[4/3] w-full rounded-xl border object-contain" />
+                    ))}
+                  </div>
+                </section>
+              )}
+              <nav aria-label="Related classified ads" className="mt-6 flex flex-wrap gap-2 text-sm font-bold text-[#0F3D5E]">
+                {localLanding && <Link className="rounded-xl border px-3 py-2" href={localLanding.path}>{localLanding.h1}</Link>}
+                <Link className="rounded-xl border px-3 py-2" href={categoryHref}>More {ad.category?.nameEn || "classified"} ads</Link>
+                {ad.city?.slug && <Link className="rounded-xl border px-3 py-2" href={`/city/${ad.city.slug}`}>More ads in {ad.city.name}</Link>}
+              </nav>
               {ad.expiresAt && (
                 <p className="mt-5 text-sm font-semibold text-[#475569]">
                   This classified is valid until{" "}

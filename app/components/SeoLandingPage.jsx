@@ -4,7 +4,10 @@ import { prisma } from "../lib/prisma";
 import AdCard from "./AdCard";
 import JsonLd from "./JsonLd";
 import { getLanguageFromCookieStore } from "../lib/i18n";
-import { getAllowedAdCityWhere } from "../lib/locations";
+import { publicAdWhere } from "../lib/publicAd";
+import { baramatiLandingPages } from "../lib/seoLandingPages";
+import { getCategorySeo } from "../lib/seoCategoryContent";
+import { sortAdsForHomepage } from "../lib/redesign/adViewModel";
 import {
   buildBreadcrumbSchema,
   buildCollectionPageSchema,
@@ -27,11 +30,7 @@ function uniqueAds(ads) {
 
 function getBaseWhere(config, now) {
   const andConditions = [
-    { status: "ACTIVE" },
-    getAllowedAdCityWhere(),
-    {
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
-    },
+    publicAdWhere(now),
     {
       category: {
         slug: config.categorySlug
@@ -58,6 +57,7 @@ async function fetchLandingAds(config) {
   const include = {
     category: true,
     city: true,
+    images: { orderBy: { id: "asc" }, take: 1 },
     user: {
       select: {
         isVerified: true
@@ -126,7 +126,7 @@ async function fetchLandingAds(config) {
     })
   ]);
 
-  return uniqueAds([...featuredAds, ...premiumAds, ...paidAds, ...freeAds]).slice(
+  return sortAdsForHomepage(uniqueAds([...featuredAds, ...premiumAds, ...paidAds, ...freeAds]), now).slice(
     0,
     24
   );
@@ -174,7 +174,7 @@ export default async function SeoLandingPage({ config }) {
                 {config.introEn}
               </p>
 
-              <p className="rounded-2xl bg-[#F8FAFC] p-4 text-sm leading-7 text-[#475569]">
+              <p lang="mr" className="rounded-2xl bg-[#F8FAFC] p-4 text-sm leading-7 text-[#475569]">
                 {config.introMr}
               </p>
             </div>
@@ -221,7 +221,7 @@ export default async function SeoLandingPage({ config }) {
                 </h3>
 
                 <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#475569]">
-                  This page shows only approved and active classifieds from approved tier-2 Maharashtra launch locations. You can browse all ads or post a new classified for this category.
+                  There are no current matching advertisements in this location and category. Try a broader search or post a new classified.
                 </p>
 
                 <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
@@ -247,6 +247,16 @@ export default async function SeoLandingPage({ config }) {
                 ))}
               </div>
             )}
+          </section>
+
+          <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+            <h2 className="text-xl font-extrabold text-[#0F3D5E]">Before contacting an advertiser</h2>
+            <p className="mt-3 text-sm leading-7 text-slate-700">{getCategorySeo(config.categorySlug, config.h1).tips}</p>
+            <p className="mt-3 text-sm leading-7 text-slate-700">If you are posting an ad, use an accurate title, specify the actual location and relevant costs or conditions, and follow our <Link className="font-semibold underline" href="/legal/listing-rules">listing rules</Link>. For transaction precautions, read the <Link className="font-semibold underline" href="/safety">safety guide</Link>.</p>
+            <nav aria-label="Related classified categories" className="mt-4 flex flex-wrap gap-2">
+              <Link href={`/category/${config.categorySlug}`} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#0F3D5E]">Browse this category in Maharashtra</Link>
+              {baramatiLandingPages.filter((page) => page.path !== config.path).map((page) => <Link key={page.path} href={page.path} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#0F3D5E]">{page.h1}</Link>)}
+            </nav>
           </section>
         </section>
       </main>

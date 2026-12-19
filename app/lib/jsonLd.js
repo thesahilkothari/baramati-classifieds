@@ -1,4 +1,4 @@
-import { absoluteUrl, defaultSeo } from "./seo";
+import { absoluteUrl, defaultSeo, resolveShareImage } from "./seo";
 import {
   COMPANY_LEGAL_NAME,
   COMPANY_POSTAL_ADDRESS_SCHEMA,
@@ -28,6 +28,7 @@ export function buildOrganizationSchema() {
     "@type": "Organization",
     name: COMPANY_LEGAL_NAME,
     alternateName: BRAND_NAME,
+    logo: absoluteUrl("/icon"),
     url: absoluteUrl("/"),
     email: COMPANY_PUBLIC_EMAIL,
     telephone: COMPANY_PUBLIC_PHONE,
@@ -44,12 +45,7 @@ export function buildWebSiteSchema() {
     "@type": "WebSite",
     name: defaultSeo.siteName,
     url: absoluteUrl("/"),
-    inLanguage: ["en-IN", "mr-IN"],
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${absoluteUrl("/ads")}?q={search_term_string}`,
-      "query-input": "required name=search_term_string"
-    }
+    inLanguage: ["en-IN", "mr-IN"]
   };
 }
 
@@ -124,6 +120,7 @@ export function buildClassifiedProductSchema(ad) {
 
   const price = getPriceValue(ad.price);
   const description = cleanText(ad.description, 500);
+  const images = (ad.images || []).map((image) => resolveShareImage(image.url)).filter((url) => url !== absoluteUrl("/opengraph-image"));
 
   return {
     "@context": "https://schema.org",
@@ -132,17 +129,13 @@ export function buildClassifiedProductSchema(ad) {
     description,
     category: cleanText(ad.category?.nameEn || ad.category?.slug || "Classified", 120),
     url: absoluteUrl(`/ads/${ad.slug}`),
+    ...(images.length ? { image: images } : {}),
     offers: {
       "@type": "Offer",
       price,
       priceCurrency: "INR",
-      availability: "https://schema.org/InStock",
       url: absoluteUrl(`/ads/${ad.slug}`),
-      areaServed: cleanText(ad.city?.name || "Maharashtra", 120),
-      seller: {
-        "@type": "Person",
-        name: "Advertiser on My Classifieds"
-      }
+      areaServed: cleanText(ad.city?.name || "Maharashtra", 120)
     }
   };
 }
