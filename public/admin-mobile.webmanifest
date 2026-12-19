@@ -1,0 +1,13 @@
+{
+  "id": "/admin/mobile",
+  "name": "My Classifieds Admin",
+  "short_name": "MC Admin",
+  "start_url": "/admin/mobile",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F3D5E",
+  "icons": [
+    { "src": "/icon", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

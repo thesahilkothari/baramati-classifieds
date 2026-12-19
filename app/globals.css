@@ -48,3 +48,12 @@ body {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Keep the dedicated moderation screen free of public website chrome. */
+body:has([data-mobile-admin]) {
+  padding-bottom: 0;
+}
+body:has([data-mobile-admin]) .public-site-chrome,
+body:has([data-mobile-admin]) .admin-control-nav {
+  display: none;
+}

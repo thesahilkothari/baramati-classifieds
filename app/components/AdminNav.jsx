@@ -2,6 +2,11 @@ import Link from "next/link";
 
 const adminLinks = [
   {
+    href: "/admin/mobile",
+    label: "Mobile Review",
+    description: "Quick ad moderation"
+  },
+  {
     href: "/admin/dashboard",
     label: "Dashboard",
     description: "Counts and shortcuts"
@@ -55,7 +60,7 @@ const adminLinks = [
 
 export default function AdminNav() {
   return (
-    <section className="border-b bg-slate-950 px-4 py-4 text-white">
+    <section className="admin-control-nav border-b bg-slate-950 px-4 py-4 text-white">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -86,7 +91,7 @@ export default function AdminNav() {
           </div>
         </div>
 
-        <nav className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-10">
+        <nav className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {adminLinks.map((link) => (
             <Link
               key={link.href}

@@ -35,11 +35,13 @@ export default async function RootLayout({ children }) {
   return (
     <html lang={getHtmlLang(language)} data-language={language}>
       <body className={`${inter.variable} ${plusJakarta.variable} bg-[#F8FAFC] pb-16 font-[var(--font-inter)] text-[#191C1E] antialiased md:pb-0`}>
-        <Header />
+        <div className="contents public-site-chrome"><Header /></div>
         {children}
-        <Footer />
-        <MobileBottomBar />
-        <WhatsAppSupportBot initialLanguage={language} />
+        <div className="contents public-site-chrome">
+          <Footer />
+          <MobileBottomBar />
+          <WhatsAppSupportBot initialLanguage={language} />
+        </div>
       </body>
     </html>
   );

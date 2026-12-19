@@ -78,7 +78,7 @@ export default function AdminIdleLogout() {
     } catch (error) {
       console.error("Admin auto logout failed:", error);
     } finally {
-      router.replace("/admin?reason=inactive");
+      router.replace(window.location.pathname === "/admin/mobile" ? "/admin/mobile?reason=inactive" : "/admin?reason=inactive");
       router.refresh();
     }
   }

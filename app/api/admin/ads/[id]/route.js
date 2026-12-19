@@ -55,6 +55,10 @@ export async function PATCH(request, { params }) {
 
     const body = await request.json();
     const requestedStatus = normalizeStatus(body.status);
+    const expectedStatus = normalizeStatus(body.expectedStatus);
+    if (body.expectedStatus !== undefined && !expectedStatus) {
+      return NextResponse.json({ error: "Invalid expected status." }, { status: 400 });
+    }
     const planKey = String(body.planKey || "").trim();
     const hasPlanUpdate = planKey && ADMIN_MANAGEABLE_PLAN_KEYS.includes(planKey);
     const explicitExpiry = parseAdminDate(body.expiresAt);
@@ -75,6 +79,10 @@ export async function PATCH(request, { params }) {
     });
     if (!existingAd) {
       return NextResponse.json({ error: "Ad not found." }, { status: 404 });
+    }
+
+    if (expectedStatus && existingAd.status !== expectedStatus) {
+      return NextResponse.json({ error: "This ad has already changed. Refresh the review queue." }, { status: 409 });
     }
 
     const autoReactivateByOverride = !requestedStatus && Boolean(hasPlanUpdate || explicitExpiry || durationDays);
@@ -165,7 +173,7 @@ export async function PATCH(request, { params }) {
 
     const updatedAd = await prisma.$transaction(async (tx) => {
       const ad = await tx.ad.update({
-        where: { id: adId },
+        where: { id: adId, ...(expectedStatus ? { status: expectedStatus } : {}) },
         data: updateData,
         include: {
           category: true,
@@ -217,6 +225,9 @@ export async function PATCH(request, { params }) {
       ad: updatedAd
     });
   } catch (error) {
+    if (error?.code === "P2025") {
+      return NextResponse.json({ error: "This ad has already changed or is no longer available. Refresh the review queue." }, { status: 409 });
+    }
     console.error("Admin ad update failed:", error);
     return NextResponse.json({ error: "Unable to update ad." }, { status: 500 });
   }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import AdminLoginForm from "../components/AdminLoginForm";
 import { getAdminSession } from "../lib/adminAuth";
@@ -31,6 +32,9 @@ export default async function AdminLoginPage() {
         </p>
 
         <AdminLoginForm />
+        <Link href="/admin/mobile" className="mt-5 block rounded-xl border border-slate-300 p-3 text-center text-sm font-bold text-slate-700 hover:bg-slate-50">
+          Open mobile admin panel
+        </Link>
       </section>
     </main>
   );

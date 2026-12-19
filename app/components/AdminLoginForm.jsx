@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function AdminLoginForm() {
+export default function AdminLoginForm({ destination = "/admin/ads" }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -30,7 +30,7 @@ export default function AdminLoginForm() {
         return;
       }
 
-      router.push("/admin/ads");
+      router.replace(destination === "/admin/mobile" ? "/admin/mobile" : "/admin/ads");
       router.refresh();
     } catch (loginError) {
       console.error("Admin login error:", loginError);
@@ -49,10 +49,12 @@ export default function AdminLoginForm() {
       )}
 
       <div>
-        <label className="text-sm font-bold text-slate-700">
+        <label htmlFor="admin-password" className="text-sm font-bold text-slate-700">
           Admin Password
         </label>
         <input
+          id="admin-password"
+          autoComplete="current-password"
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
