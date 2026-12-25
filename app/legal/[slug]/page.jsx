@@ -14,6 +14,14 @@ import { buildPageMetadata } from "../../lib/seo";
 
 export const dynamic = "force-dynamic";
 
+function legalDocumentHref(slug, lang, archived = false) {
+  const query = new URLSearchParams();
+  if (lang === "mr") query.set("lang", "mr");
+  if (archived) query.set("version", "1.0");
+  const suffix = query.toString();
+  return `/legal/${slug}${suffix ? `?${suffix}` : ""}`;
+}
+
 export function generateStaticParams() {
   return LEGAL_PAGES.map((page) => ({ slug: page.slug }));
 }
@@ -34,10 +42,13 @@ export async function generateMetadata({ params, searchParams }) {
   const lang = normalizeLegalLanguage(resolvedSearchParams?.lang);
   const title = getLegalTitle(page, lang);
 
+  const archived = resolvedSearchParams?.version === "1.0";
   return buildPageMetadata({
-    title: `${title} | My Classifieds`,
-    description: `${title} for My Classifieds. Version ${POLICY_VERSION}, effective ${POLICY_EFFECTIVE_DATE}.`,
-    path: `/legal/${page.slug}`
+    title: `${title}${archived ? " (Archived)" : ""} | My Classifieds`,
+    description: archived ? `${title} for My Classifieds, archived version 1.0.` : `${title} for My Classifieds. Version ${POLICY_VERSION}, effective ${POLICY_EFFECTIVE_DATE}.`,
+    path: `/legal/${page.slug}`,
+    noIndex: archived,
+    follow: true
   });
 }
 
@@ -79,14 +90,14 @@ export default async function LegalDocumentPage({ params, searchParams }) {
             </div>
 
             <Link
-              href={`/legal/${page.slug}?lang=${otherLang}${version === "1.0" ? "&version=1.0" : ""}`}
+              href={legalDocumentHref(page.slug, otherLang, version === "1.0")}
               className="rounded-xl border px-4 py-3 text-sm font-black uppercase text-slate-700 hover:bg-slate-50"
             >
               {lang === "mr" ? "Read in English" : "मराठीत वाचा"}
             </Link>
           </div>
 
-          <Link className="mt-4 inline-block text-sm underline" href={`/legal/${page.slug}?lang=${lang}${version === "1.0" ? "" : "&version=1.0"}`}>{version === "1.0" ? "View current policy / सध्याचे धोरण" : "Previous policy 1.0 / पूर्वीचे धोरण"}</Link>
+          <Link className="mt-4 inline-block text-sm underline" href={legalDocumentHref(page.slug, lang, version !== "1.0")}>{version === "1.0" ? "View current policy / सध्याचे धोरण" : "Previous policy 1.0 / पूर्वीचे धोरण"}</Link>
           <article className="mt-8" lang={lang}>
             <MarkdownContent content={content} />
           </article>

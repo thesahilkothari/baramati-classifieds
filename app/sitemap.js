@@ -14,7 +14,7 @@ export default async function sitemap() {
   const staticRoutes = [
     "/", "/ads", "/post-ad", "/pricing", "/support", "/about", "/contact", "/safety", "/guides/writing-a-classified-ad",
     ...landingPageSitemapRoutes,
-    "/legal", ...LEGAL_PAGES.map((page) => `/legal/${page.slug}`)
+    "/legal", "/legal/posting-terms", ...LEGAL_PAGES.map((page) => `/legal/${page.slug}`)
   ].map((path) => sitemapEntry(path));
 
   try {

@@ -13,7 +13,7 @@ const groups = [
     title: "Explore",
     links: [
       ["/ads", "Browse Ads"],
-      ["/category/jobs", "Job Classifieds"],
+      ["/baramati/jobs", "Job Classifieds"],
       ["/pricing", "Pricing"],
       ["/post-ad", "Post an Advertisement"]
     ]
@@ -39,7 +39,8 @@ const groups = [
       ["/legal/advertiser-policy", "Advertiser Policy"],
       ["/legal/refunds", "Refund Policy"],
       ["/legal/grievance", "Grievance Policy"],
-      ["/legal/corporate", "Corporate Info"]
+      ["/legal/corporate", "Corporate Info"],
+      ["/legal", "All Legal Policies"]
     ]
   },
   {
@@ -48,7 +49,6 @@ const groups = [
       ["/contact", "Contact"],
       ["/report", "Report an Advertisement"],
       ["/my-ads", "My Ads"],
-      ["/baramati/jobs", "Baramati Jobs"],
       ["/baramati/local-services", "Local Services"],
       ["/baramati/electronics", "Electronics in Baramati"],
       ["/baramati/education", "Classes in Baramati"],

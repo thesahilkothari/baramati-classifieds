@@ -28,6 +28,9 @@ export default function LegalHubPage() {
           <div className="mt-5 rounded-2xl bg-yellow-50 p-4 text-sm font-semibold text-yellow-950">
             Version {POLICY_VERSION} | Effective from {POLICY_EFFECTIVE_DATE}
           </div>
+          <Link href="/legal/posting-terms" className="mt-4 inline-block font-semibold text-blue-700 underline">
+            Terms and conditions for posting a classified
+          </Link>
         </div>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -37,7 +40,7 @@ export default function LegalHubPage() {
               <p className="mt-2 text-sm font-semibold text-slate-600">{page.mrTitle}</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
-                  href={`/legal/${page.slug}?lang=en`}
+                  href={`/legal/${page.slug}`}
                   className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-black uppercase text-white hover:bg-blue-800"
                 >
                   English

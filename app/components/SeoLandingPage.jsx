@@ -7,6 +7,7 @@ import { getLanguageFromCookieStore } from "../lib/i18n";
 import { publicAdWhere } from "../lib/publicAd";
 import { baramatiLandingPages } from "../lib/seoLandingPages";
 import { getCategorySeo } from "../lib/seoCategoryContent";
+import { topicGuides } from "../lib/seoTopicGuides";
 import { sortAdsForHomepage } from "../lib/redesign/adViewModel";
 import {
   buildBreadcrumbSchema,
@@ -136,6 +137,7 @@ export default async function SeoLandingPage({ config }) {
   const cookieStore = await cookies();
   const language = getLanguageFromCookieStore(cookieStore);
   const ads = await fetchLandingAds(config);
+  const guide = topicGuides[config.path];
 
   const structuredData = [
     buildBreadcrumbSchema(config.breadcrumb),
@@ -248,6 +250,26 @@ export default async function SeoLandingPage({ config }) {
               </div>
             )}
           </section>
+
+          {guide && (
+            <section aria-labelledby="topic-guide" className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 md:p-7">
+              <h2 id="topic-guide" className="text-2xl font-extrabold text-[#0F3D5E]">{guide.heading}</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-700">{guide.intro}</p>
+              <div className="mt-5 grid gap-4 md:grid-cols-3">
+                {guide.sections.map(([heading, copy]) => (
+                  <section key={heading} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <h3 className="font-bold text-[#0F3D5E]">{heading}</h3>
+                    <p className="mt-2 text-sm leading-7 text-slate-700">{copy}</p>
+                  </section>
+                ))}
+              </div>
+              <p lang="mr" className="mt-5 text-sm leading-7 text-slate-700">{guide.marathi}</p>
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-[#0F3D5E]">
+                <Link href={guide.related[0]} className="underline underline-offset-4">{guide.related[1]}</Link>
+                <Link href="/guides/writing-a-classified-ad" className="underline underline-offset-4">How to write an effective classified ad</Link>
+              </div>
+            </section>
+          )}
 
           <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
             <h2 className="text-xl font-extrabold text-[#0F3D5E]">Before contacting an advertiser</h2>
