@@ -96,8 +96,7 @@ export default function PostAdForm({
   const submissionRef = useRef({ id: null, body: null });
   const errorRef = useRef(null);
   const [needsVerification, setNeedsVerification] = useState(false);
-  const nativeInvalidRef = useRef(false);
-  useEffect(() => { if (error && !nativeInvalidRef.current) errorRef.current?.focus({ preventScroll: false }); nativeInvalidRef.current = false; }, [error]);
+  useEffect(() => { if (error) errorRef.current?.focus({ preventScroll: false }); }, [error]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectedPlan = useMemo(
@@ -185,17 +184,34 @@ export default function PostAdForm({
   async function handleSubmit(event) {
     event.preventDefault();
     if (submittingRef.current) return;
-    nativeInvalidRef.current = false;
     setError("");
 
-    if (form.name.trim().length < 2) { setError("Please enter your name (at least 2 characters)."); return; }
-    if (!/^\d{10}$/.test(form.mobile.trim())) { setError("Please enter a valid 10 digit mobile number."); return; }
-    if (form.whatsapp.trim() && !/^\d{10}$/.test(form.whatsapp.trim())) { setError("Please enter a valid 10 digit WhatsApp number."); return; }
-    if (form.title.trim().length < 8) { setError("Ad heading must be at least 8 characters."); return; }
-    if (form.description.trim().length < 20) { setError("Description must be at least 20 characters."); return; }
+    const tell = (en, mr) => setError(language === "mr" ? mr : en);
+    if (form.name.trim().length < 2) { tell("Please enter your name (at least 2 characters).", "कृपया आपले नाव भरा (किमान २ अक्षरे)."); return; }
+    if (!/^\d{10}$/.test(form.mobile.trim())) { tell("Please enter a valid 10 digit mobile number.", "कृपया वैध १० अंकी मोबाईल क्रमांक भरा."); return; }
+    if (form.whatsapp.trim() && !/^\d{10}$/.test(form.whatsapp.trim())) { tell("Please enter a valid 10 digit WhatsApp number.", "कृपया वैध १० अंकी WhatsApp क्रमांक भरा."); return; }
+    if (!form.advertiserType) { tell("Please select your advertiser type.", "कृपया जाहिरातदाराचा प्रकार निवडा."); return; }
+    if (!form.categoryId) { tell("Please select a category.", "कृपया जाहिरातीचा विभाग निवडा."); return; }
+    if (!form.cityId) { tell("Please select a city.", "कृपया शहर निवडा."); return; }
+    if (form.title.trim().length < 8) { tell("Ad heading must be at least 8 characters.", "जाहिरातीचे शीर्षक किमान ८ अक्षरांचे असावे."); return; }
+    if (form.description.trim().length < 20) { tell("Description must be at least 20 characters.", "जाहिरातीचे वर्णन किमान २० अक्षरांचे असावे."); return; }
     const parsedPrice = parsePostingPrice(form.price);
-    if (!parsedPrice.ok) { setError(parsedPrice.error); return; }
-    if (!form.categoryId || !form.cityId) { setError("Please select a category and city."); return; }
+    if (!parsedPrice.ok) { tell(parsedPrice.error, "कृपया रुपयांमध्ये वैध किंमत भरा किंवा रिकामी ठेवा."); return; }
+    if (!acceptedAllTerms) { tell("Please tick the posting terms checkbox.", "कृपया जाहिरात प्रसिद्ध करण्याच्या अटी स्वीकारा."); return; }
+    if (!isAdult) { tell("Please confirm that you are at least 18 years old.", "कृपया आपण १८ वर्षे किंवा अधिक वयाचे आहात याची पुष्टी करा."); return; }
+    if (!hasAuthority) { tell("Please confirm that you have authority to publish the ad and that its information is truthful and lawful.", "कृपया जाहिरात प्रसिद्ध करण्याचा अधिकार आणि तिची सत्यता व कायदेशीरता यांची पुष्टी करा."); return; }
+    const category = categories.find(c => String(c.id) === String(form.categoryId));
+    if (/real.?estate|property|properties/i.test(category?.slug || "") && form.advertiserType !== "OWNER") { tell("Commercial property and agent/project listings require prior compliance review. Contact support.", "व्यावसायिक मालमत्ता किंवा एजंटच्या जाहिरातींसाठी प्रथम अनुपालन तपासणी आवश्यक आहे. सहाय्याशी संपर्क साधा."); return; }
+    if (form.advertiserType !== "OWNER" && form.advertiserType !== "OTHER") {
+      for (const [key, label, mrLabel] of [
+        ["businessName", "legal business name", "व्यवसायाचे कायदेशीर नाव"],
+        ["businessRegistration", "applicable business registration (or explain not applicable)", "लागू व्यवसाय नोंदणी किंवा लागू नसल्याचे स्पष्टीकरण"],
+        ["businessAddress", "public business address", "व्यवसायाचा सार्वजनिक पत्ता"],
+        ["countryOfOrigin", "country of origin (or not applicable for services)", "उत्पत्तीचा देश किंवा सेवांसाठी लागू नसल्याचे"]
+      ]) {
+        if (!form[key].trim()) { tell("Please provide " + label + ".", "कृपया " + mrLabel + " भरा."); return; }
+      }
+    }
 
     const declarations = {
       acceptsAllTerms: acceptedAllTerms, isAdult, hasAuthority, publicCall, publicWhatsApp
@@ -209,11 +225,6 @@ export default function PostAdForm({
           ? "कृपया Terms and Conditions for Posting a Classified वाचून स्वीकारा."
           : "Please read and accept the Terms and Conditions for Posting a Classified."
       );
-      return;
-    }
-
-    if (!form.advertiserType) {
-      setError(language === "mr" ? "कृपया advertiser type निवडा." : "Please select your advertiser type.");
       return;
     }
 
@@ -306,7 +317,7 @@ export default function PostAdForm({
   if (!verifiedEmail || needsVerification) return <div className="mt-8 space-y-3">{needsVerification && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950">Your email session expired. Verify the same email again; your completed ad details are preserved.</p>}<EmailOtpGate initialEmail={form.email} initialLanguage={language} onVerified={handleVerified} /></div>;
 
   return (
-    <form onSubmit={handleSubmit} onInvalidCapture={() => { nativeInvalidRef.current = true; setError(language === "mr" ? "कृपया आवश्यक माहिती व घोषणा पूर्ण करा." : "Please complete the highlighted required fields and declarations."); }} className="mt-8 space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-6">
 
       <section className="rounded-3xl border-2 border-slate-900 bg-white p-4 md:p-5">
         <p className="text-sm font-black uppercase tracking-wide text-blue-700">
