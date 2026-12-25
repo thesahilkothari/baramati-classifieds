@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import EmailOtpGate from "./EmailOtpGate";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ACTIVE_POLICY_VERSION,
@@ -31,6 +31,7 @@ import {
   getLocalizedPlanName,
   getPlanCharacterLimits
 } from "../lib/planFeatures";
+import { parsePostingPrice } from "../lib/postAdValidation";
 import { ITEM_CONDITIONS } from "../lib/itemConditions";
 import { t, normalizeLanguage } from "../lib/i18n";
 
@@ -87,9 +88,16 @@ export default function PostAdForm({
   const [verifiedEmail, setVerifiedEmail] = useState("");
   const handleVerified = useCallback((email) => {
     setVerifiedEmail(email || "");
+    setNeedsVerification(false);
     setForm(current => ({ ...current, email: email || "" }));
   }, []);
   const [error, setError] = useState("");
+  const submittingRef = useRef(false);
+  const submissionRef = useRef({ id: null, body: null });
+  const errorRef = useRef(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const nativeInvalidRef = useRef(false);
+  useEffect(() => { if (error && !nativeInvalidRef.current) errorRef.current?.focus({ preventScroll: false }); nativeInvalidRef.current = false; }, [error]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectedPlan = useMemo(
@@ -176,7 +184,18 @@ export default function PostAdForm({
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    nativeInvalidRef.current = false;
     setError("");
+
+    if (form.name.trim().length < 2) { setError("Please enter your name (at least 2 characters)."); return; }
+    if (!/^\d{10}$/.test(form.mobile.trim())) { setError("Please enter a valid 10 digit mobile number."); return; }
+    if (form.whatsapp.trim() && !/^\d{10}$/.test(form.whatsapp.trim())) { setError("Please enter a valid 10 digit WhatsApp number."); return; }
+    if (form.title.trim().length < 8) { setError("Ad heading must be at least 8 characters."); return; }
+    if (form.description.trim().length < 20) { setError("Description must be at least 20 characters."); return; }
+    const parsedPrice = parsePostingPrice(form.price);
+    if (!parsedPrice.ok) { setError(parsedPrice.error); return; }
+    if (!form.categoryId || !form.cityId) { setError("Please select a category and city."); return; }
 
     const declarations = {
       acceptsAllTerms: acceptedAllTerms, isAdult, hasAuthority, publicCall, publicWhatsApp
@@ -227,16 +246,13 @@ export default function PostAdForm({
       }
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("/api/ads", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
+      const body = {
           ...form,
+          price: parsedPrice.value,
           images: [],
           includeFeatured: canAddFeatured ? form.includeFeatured : false,
           declarations,
@@ -254,16 +270,23 @@ export default function PostAdForm({
                 amountInPaise: total.amountInPaise
               }
             : null
-        })
+      };
+      const fingerprint = JSON.stringify(body);
+      if (submissionRef.current.body !== fingerprint) submissionRef.current = { body: fingerprint, id: crypto.randomUUID() };
+      const response = await fetch("/api/ads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...body, submissionId: submissionRef.current.id })
       });
-
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        setError(data.error || (language === "mr" ? "जाहिरात सबमिट होऊ शकली नाही." : "Unable to submit ad."));
+        if (response.status === 401) setNeedsVerification(true);
+        setError([data.error || (language === "mr" ? "जाहिरात सबमिट होऊ शकली नाही." : "Unable to submit ad."), data.requestId ? `Reference: ${data.requestId}` : ""].filter(Boolean).join(" "));
         return;
       }
 
+      if (!data.success || !data.adId) { setError("Submission could not be confirmed. Please check My Ads or retry this form."); return; }
       const query = data.manualReferenceNumber
         ? `?adId=${data.adId}&paymentRef=${encodeURIComponent(
             data.manualReferenceNumber
@@ -275,19 +298,15 @@ export default function PostAdForm({
       console.error("Submit ad failed:", submitError);
       setError(language === "mr" ? "काहीतरी चूक झाली. कृपया पुन्हा प्रयत्न करा." : "Something went wrong. Please try again.");
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   }
 
-  if (!verifiedEmail) return <EmailOtpGate initialLanguage={language} onVerified={handleVerified} />;
+  if (!verifiedEmail || needsVerification) return <div className="mt-8 space-y-3">{needsVerification && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950">Your email session expired. Verify the same email again; your completed ad details are preserved.</p>}<EmailOtpGate initialEmail={form.email} initialLanguage={language} onVerified={handleVerified} /></div>;
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-      {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
-          {error}
-        </div>
-      )}
+    <form onSubmit={handleSubmit} onInvalidCapture={() => { nativeInvalidRef.current = true; setError(language === "mr" ? "कृपया आवश्यक माहिती व घोषणा पूर्ण करा." : "Please complete the highlighted required fields and declarations."); }} className="mt-8 space-y-6">
 
       <section className="rounded-3xl border-2 border-slate-900 bg-white p-4 md:p-5">
         <p className="text-sm font-black uppercase tracking-wide text-blue-700">
@@ -550,8 +569,11 @@ export default function PostAdForm({
               value={form.price}
               onChange={updateField}
               className="mt-2 w-full rounded-xl border px-4 py-3 outline-none focus:border-blue-700"
-              inputMode="numeric"
+              inputMode="decimal"
+              placeholder={language === "mr" ? "उदा. २५०००; ऐच्छिक" : "e.g. 25000 or 25,000.50"}
+              aria-describedby="price-help"
             />
+            <p id="price-help" className="mt-1 text-xs text-slate-600">{language === "mr" ? "किंमत माहीत नसल्यास रिकामे ठेवा." : "Optional: leave blank for price on request."}</p>
           </div>
 
           <div>
@@ -807,6 +829,7 @@ export default function PostAdForm({
         </section>
       )}
 
+      {error && <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-800 outline-none" >{error}</div>}
       <button
         type="submit"
         disabled={isSubmitting}

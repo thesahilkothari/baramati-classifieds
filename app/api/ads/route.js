@@ -1,22 +1,20 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { parsePostingPrice, validPostingId } from "../../lib/postAdValidation";
+import { persistPosting, POST_AD_TRANSACTION_OPTIONS } from "../../lib/postAdTransaction";
+import { randomUUID } from "node:crypto";
 import { prisma } from "../../lib/prisma";
 import { getVerifiedEmailFromRequest } from "../../lib/userAuth";
-import { lockKeys, clientError, claimManualReference } from "../../lib/security";
 import { readCheckoutQuote } from "../../lib/checkoutQuote";
 import { getPaymentReferenceValidation } from "../../lib/paymentReference";
-import { getPlan, BUSINESS_ANNUAL_PLAN_KEY } from "../../lib/adPlans";
+import { BUSINESS_ANNUAL_PLAN_KEY } from "../../lib/adPlans";
 import {
   ACTIVE_POLICY_VERSION,
   POLICY_EFFECTIVE_DATE,
   getAllowedAdvertiserTypeValues,
-  getPolicyEffectiveDateForDatabase,
-  hasAcceptedConsolidatedPostingTerms,
   validatePostAdDeclarations
 } from "../../lib/compliance";
 import {
-  calculatePostingTotal,
-  createManualPaymentReference,
-  MANUAL_UPI_CONFIG
+  calculatePostingTotal
 } from "../../lib/manualPayment";
 import { isAllowedTier2LocationSlug } from "../../lib/locations";
 import { canPlanUseFeatured, getPlanCharacterLimits } from "../../lib/planFeatures";
@@ -30,6 +28,7 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const PUBLIC_POSTING_PLANS = [
   "FREE_7_DAYS",
@@ -37,27 +36,6 @@ const PUBLIC_POSTING_PLANS = [
   "PREMIUM_30_DAYS",
   BUSINESS_ANNUAL_PLAN_KEY
 ];
-
-function slugify(text) {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)+/g, "");
-}
-
-async function createUniqueSlug(title, db = prisma) {
-  const baseSlug = slugify(title) || `classified-${Date.now()}`;
-  let slug = baseSlug;
-  let counter = 1;
-
-  while (await db.ad.findUnique({ where: { slug } })) {
-    slug = `${baseSlug}-${counter}`;
-    counter += 1;
-  }
-
-  return slug;
-}
 
 function cleanMobile(value) {
   return String(value || "").replace(/\D/g, "");
@@ -98,21 +76,13 @@ function normalizeDeclarations(value) {
   return value;
 }
 
-function getPurposeForManualPayment(planKey, includeFeatured) {
-  if (planKey === "PAID_7_DAYS" && includeFeatured) {
-    return "PAID_AD_WITH_FEATURED_ADDON";
-  }
-
-  if (planKey === "PREMIUM_30_DAYS" && includeFeatured) {
-    return "PREMIUM_AD_WITH_FEATURED_ADDON";
-  }
-
-  return getPlan(planKey)?.purpose || "MANUAL_UPI_PAYMENT";
-}
-
 export async function POST(request) {
+  const requestId = randomUUID();
+  let stage = "request";
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid submission. Please reload the form." }, { status: 400 });
+    const submissionId = typeof body.submissionId === "string" && /^[a-f0-9-]{36}$/i.test(body.submissionId) ? body.submissionId : null;
 
     const name = cleanShortText(body.name, 120);
     const email = cleanShortText(body.email, 180).toLowerCase();
@@ -122,6 +92,7 @@ export async function POST(request) {
     const mobile = cleanMobile(body.mobile);
     const whatsapp = cleanMobile(body.whatsapp || body.mobile);
     const selectedPlan = cleanShortText(body.selectedPlan || "FREE_7_DAYS", 80);
+    if (!PUBLIC_POSTING_PLANS.includes(selectedPlan)) return NextResponse.json({ error: "Invalid classified plan selected." }, { status: 400 });
     const limits = getPlanCharacterLimits(selectedPlan);
     const title = cleanShortText(body.title, limits.titleMaxLength);
     const description = String(body.description || "")
@@ -129,7 +100,9 @@ export async function POST(request) {
       .slice(0, limits.descriptionMaxLength);
     const rawTitle = String(body.title || "").trim();
     const rawDescription = String(body.description || "").trim();
-    const price = String(body.price || "").trim();
+    const parsedPrice = parsePostingPrice(body.price);
+    if (!parsedPrice.ok) return NextResponse.json({ error: parsedPrice.error, field: "price" }, { status: 400 });
+    const price = parsedPrice.value;
     const address = cleanShortText(body.address, 240);
     const categoryId = Number(body.categoryId);
     const cityId = Number(body.cityId);
@@ -178,7 +151,7 @@ export async function POST(request) {
       );
     }
 
-    if (!categoryId || !cityId) {
+    if (!validPostingId(categoryId) || !validPostingId(cityId)) {
       return NextResponse.json({ error: "Please select category and city." }, { status: 400 });
     }
 
@@ -200,10 +173,6 @@ export async function POST(request) {
         { error: "Please read and accept the Terms and Conditions for Posting a Classified." },
         { status: 400 }
       );
-    }
-
-    if (!PUBLIC_POSTING_PLANS.includes(selectedPlan)) {
-      return NextResponse.json({ error: "Invalid classified plan selected." }, { status: 400 });
     }
 
     const total = calculatePostingTotal({ planKey: selectedPlan, includeFeatured });
@@ -240,23 +209,10 @@ export async function POST(request) {
         return NextResponse.json({ error: "Please enter a valid 10 digit payer mobile number." }, { status: 400 });
       }
 
-      const duplicateReference = await prisma.payment.findFirst({
-        where: {
-          provider: MANUAL_UPI_CONFIG.provider,
-          manualTransactionRef
-        }
-      });
-
-      if (duplicateReference) {
-        return NextResponse.json(
-          { error: "This UPI transaction reference is already submitted. Please check the reference number or contact support." },
-          { status: 409 }
-        );
-      }
     }
 
-    const category = await prisma.category.findUnique({ where: { id: categoryId } });
-    const city = await prisma.city.findUnique({ where: { id: cityId } });
+    stage = "category-city";
+    const [category, city] = await Promise.all([prisma.category.findUnique({ where: { id: categoryId } }), prisma.city.findUnique({ where: { id: cityId } })]);
 
     if (!category || !city) {
       return NextResponse.json({ error: "Selected category or city is invalid." }, { status: 400 });
@@ -280,162 +236,32 @@ export async function POST(request) {
     const ipAddress = getRequestIp(request);
     const userAgent = getRequestUserAgent(request);
 
-    const result = await prisma.$transaction(async (tx) => {
-      await lockKeys(tx, ["account-mobile:" + mobile, "ad-slug:" + slugify(title)]);
-      if (requiresPayment) {
-        await lockKeys(tx, ["checkout:" + quote.reference]);
-        if (await tx.payment.findFirst({where:{manualReferenceNumber:quote.reference}})) throw clientError("Checkout already submitted.",409);
-        await claimManualReference(tx, manualTransactionRef);
-      }
-      let user = await tx.user.findUnique({ where: { mobile } });
-      if (user && String(user.email || "").toLowerCase() !== email) {
-        throw clientError("This phone number is associated with another account. Contact support for verified recovery.", 409);
-      }
-      if (!user) user = await tx.user.create({ data: { name, email, mobile, isVerified: false } });
+    stage = "database-transaction";
+    const result = await prisma.$transaction((tx) => persistPosting(tx, {
+      name, email, mobile, whatsapp, title, description, price, address,
+    categoryId, cityId, advertiserType, business, businessDetails, selectedPlan,
+    recordedIncludeFeatured, total, limits, declarations, requiresPayment, quote,
+    manualTransactionRef, manualPayerName, manualPayerMobile, manualPaymentNote,
+    ipAddress, userAgent, submissionId
+    }), POST_AD_TRANSACTION_OPTIONS);
 
-      const slug = await createUniqueSlug(title, tx);
-
-      const ad = await tx.ad.create({
-        data: {
-          title,
-          slug,
-          description,
-          price: price ? price : null,
-          mobile: declarations.publicCall === true ? mobile : "",
-          whatsapp: declarations.publicWhatsApp === true ? whatsapp : null,
-          address,
-          status: "PENDING",
-          adType: "FREE",
-          isFeatured: false,
-          soldStatus: "UNKNOWN",
-          userId: user.id,
-          categoryId,
-          cityId
-        },
-        include: {
-          user: true,
-          category: true,
-          city: true
-        }
+    // A provider delay or failure must never make a committed ad appear unsuccessful.
+    if (!result.replayed) {
+      after(async () => {
+        await Promise.allSettled([
+          safeSendUserEventEmail({
+            to: getUserEmailFromAd(result.ad),
+            email: buildAdSubmissionEmail({ ad: result.ad, paymentRecord: result.paymentRecord })
+          }),
+          safeSendAdminEventEmail(buildAdminNewAdNotification({ ad: result.ad, paymentRecord: result.paymentRecord }))
+        ]);
       });
-
-      let paymentRecord = null;
-
-      if (requiresPayment) {
-        const manualReferenceNumber = quote.reference;
-
-        paymentRecord = await tx.payment.create({
-          data: {
-            userId: user.id,
-            adId: ad.id,
-            razorpayOrderId: manualReferenceNumber,
-            amount: total.amountInPaise,
-            currency: "INR",
-            status: "PENDING_MANUAL_VERIFICATION",
-            plan: selectedPlan,
-            purpose: getPurposeForManualPayment(selectedPlan, includeFeatured),
-            provider: MANUAL_UPI_CONFIG.provider,
-            manualReferenceNumber,
-            manualTransactionRef,
-            manualPayerName,
-            manualPayerMobile,
-            manualPaymentNote,
-            manualSubmittedAt: new Date()
-          }
-        });
-      }
-
-      const acceptedAllTerms = hasAcceptedConsolidatedPostingTerms(declarations);
-
-      await tx.policyAcceptance.create({
-        data: {
-          userId: user.id,
-          adId: ad.id,
-          mobile,
-          name,
-          policyVersion: ACTIVE_POLICY_VERSION,
-          effectiveDate: getPolicyEffectiveDateForDatabase(),
-          source: "POST_AD_FORM",
-          acceptedTerms: acceptedAllTerms,
-          acceptedPrivacy: acceptedAllTerms,
-          acceptedRefund: acceptedAllTerms,
-          acceptedListingRules: acceptedAllTerms,
-          acceptedModeration: acceptedAllTerms,
-          declarations: {
-            advertiserType,
-            businessDetails: business ? businessDetails : null,
-            acceptsAllTerms: acceptedAllTerms,
-            postingTermsUrl: "/legal/posting-terms",
-            selectedPlan,
-            includeFeatured: recordedIncludeFeatured,
-            totalAmount: total.amount,
-            totalAmountInPaise: total.amountInPaise,
-            titleMaxLength: limits.titleMaxLength,
-            descriptionMaxLength: limits.descriptionMaxLength,
-            isAdult: declarations.isAdult === true,
-            hasAuthority: declarations.hasAuthority === true,
-            truthfulInfo: acceptedAllTerms,
-            notProhibited: acceptedAllTerms,
-            acceptsContactDisplay: declarations.publicCall === true || declarations.publicWhatsApp === true,
-            publicCall: declarations.publicCall === true,
-            publicWhatsApp: declarations.publicWhatsApp === true,
-            durationDays: total.durationDays,
-            policyVersion: ACTIVE_POLICY_VERSION,
-            policyEffectiveDate: POLICY_EFFECTIVE_DATE,
-            submittedAt: new Date().toISOString()
-          },
-          ipAddress,
-          userAgent
-        }
-      });
-
-      await tx.consentRecord.createMany({
-        data: [
-          ...["PUBLIC_CALL", "PUBLIC_WHATSAPP"].map((consentType) => ({
-            userId: user.id, adId: ad.id, mobile, consentType,
-            consentValue: consentType === "PUBLIC_CALL" ? declarations.publicCall === true : declarations.publicWhatsApp === true,
-            policyVersion: ACTIVE_POLICY_VERSION, source: "POST_AD_FORM", ipAddress, userAgent
-          })),
-          {
-            userId: user.id,
-            adId: ad.id,
-            mobile,
-            consentType: "CONSOLIDATED_POSTING_TERMS",
-            consentValue: acceptedAllTerms,
-            policyVersion: ACTIVE_POLICY_VERSION,
-            source: "POST_AD_FORM",
-            ipAddress,
-            userAgent
-          },
-          {
-            userId: user.id,
-            adId: ad.id,
-            mobile,
-            consentType: "TERMS_PRIVACY_REFUND_LISTING_RULES",
-            consentValue: acceptedAllTerms,
-            policyVersion: ACTIVE_POLICY_VERSION,
-            source: "POST_AD_FORM",
-            ipAddress,
-            userAgent
-          }
-        ]
-      });
-
-      return { ad, user, paymentRecord };
-    });
-
-    await safeSendUserEventEmail({
-      to: getUserEmailFromAd(result.ad),
-      email: buildAdSubmissionEmail({ ad: result.ad, paymentRecord: result.paymentRecord })
-    });
-
-    await safeSendAdminEventEmail(
-      buildAdminNewAdNotification({ ad: result.ad, paymentRecord: result.paymentRecord })
-    );
+    }
 
     return NextResponse.json({
       success: true,
-      message: requiresPayment
+      replayed: result.replayed,
+      message: result.paymentRecord
         ? "Classified and payment reference submitted successfully. It is pending payment verification and admin approval. Check My Ads for status."
         : "Free classified submitted successfully and is pending admin approval. Check My Ads for status.",
       adId: result.ad.id,
@@ -443,9 +269,11 @@ export async function POST(request) {
       manualReferenceNumber: result.paymentRecord?.manualReferenceNumber || null
     });
   } catch (error) {
-    if (error.publicStatus) return NextResponse.json({ error: error.message }, { status: error.publicStatus });
-    console.error("Ad submission failed:", error.code || error.name);
-
-    return NextResponse.json({ error: "Unable to submit ad. Please try again." }, { status: 500 });
+    if (error?.publicStatus) return NextResponse.json({ error: error.message }, { status: error.publicStatus });
+    console.error("Ad submission failed", { requestId, stage: error?.postingStage || stage, code: error?.code || error?.name || "UNKNOWN" });
+    if (["P2024", "P2028", "P2034", "P1001", "P1002", "P1017"].includes(error?.code)) {
+      return NextResponse.json({ error: "The database is temporarily busy. Please retry this form without re-entering your details.", requestId }, { status: 503 });
+    }
+    return NextResponse.json({ error: "Unable to submit ad. Your details are still in the form. Please retry or contact support with this reference.", requestId }, { status: 500 });
   }
 }
